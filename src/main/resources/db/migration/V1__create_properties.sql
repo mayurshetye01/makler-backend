@@ -1,0 +1,97 @@
+-- V1__create_properties.sql
+-- Mirrors com.realestate.property.Property
+
+CREATE TABLE properties (
+    id                   BIGSERIAL PRIMARY KEY,
+
+    -- Agent / appointment
+    termin               VARCHAR(400),
+    immobilienberater    VARCHAR(400),
+    herkunft             VARCHAR(400),
+
+    -- Owner contact
+    name1                VARCHAR(400),
+    adresseobjekt        VARCHAR(400) NOT NULL,
+    telefon1             VARCHAR(400),
+    email                VARCHAR(400),
+    verwaltung           VARCHAR(400),
+    wurdedieimmobilie    VARCHAR(400),
+    liegtbereits         VARCHAR(400),
+
+    -- Pricing
+    eigentumers          NUMERIC(12, 2),
+    stellplatz           NUMERIC(12, 2),
+    einbaukuche          NUMERIC(12, 2),
+
+    -- Object type & basic facts
+    objektart            VARCHAR(400),
+    baujahr              INTEGER,
+    wohnflache           DOUBLE PRECISION,
+    anzahizimmer         DOUBLE PRECISION,
+    nutzflache           DOUBLE PRECISION,
+    denkmalschutz        VARCHAR(400),
+    nutzungsart          VARCHAR(400),
+    grundstuckgrosse     DOUBLE PRECISION,
+    bezugmoglichab       VARCHAR(400),
+
+    -- Construction
+    bauweise             VARCHAR(400),
+    aussenfassade        VARCHAR(400),
+    warmedammung         VARCHAR(400),
+    baustil              VARCHAR(400),
+    keller               VARCHAR(400),
+
+    -- Condition
+    zustand              VARCHAR(400),
+    elektrikausbaujahr   INTEGER,
+
+    -- Unit details
+    balkonanzahl         INTEGER,
+    fischalter           VARCHAR(400),
+    etage                INTEGER,
+    etagenzahigesamt     INTEGER,
+    anzahiwohneinheiten  INTEGER,
+    wohneinheiten        VARCHAR(400),
+    personenuafzug       VARCHAR(400),
+    garage               VARCHAR(400),
+    gemeinschaftliche    VARCHAR(400),
+    erbbaurecht          VARCHAR(400),
+
+    -- Heating & energy
+    heizung              VARCHAR(400),
+    befeuereng           VARCHAR(400),
+    warmwasserversorgung VARCHAR(400),
+
+    -- Interior
+    badmitfenster        VARCHAR(400),
+    anzahlbadezimmer     INTEGER,
+    wc                   VARCHAR(400),
+    aussenstellplatz     VARCHAR(400),
+    boden                VARCHAR(400),
+    fenster              TEXT,
+    innenturen           VARCHAR(400),
+    kuchemitfenster      VARCHAR(400),
+
+    -- Accessibility
+    betreuteswohnen      VARCHAR(400),
+    seniorengerechtes    VARCHAR(400),
+    rollstuhlgerecht     VARCHAR(400),
+    kabelanschluss       VARCHAR(400),
+    teilung              VARCHAR(400),
+
+    -- Location
+    lage                 VARCHAR(400),
+    infrastruktur        TEXT,
+    verkehr              VARCHAR(400),
+    autobahnauffahrt     INTEGER,
+    haltestelle          INTEGER,
+    absprachemitihnen    TEXT,
+
+    -- Workflow
+    status               VARCHAR(50)  NOT NULL DEFAULT 'DRAFT',
+    on_office_id         VARCHAR(400),
+
+    created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
