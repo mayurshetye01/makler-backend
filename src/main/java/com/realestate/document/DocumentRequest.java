@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
+
 public record DocumentRequest(
 
         @NotNull(message = "Immobilien-ID ist erforderlich")
@@ -14,6 +16,19 @@ public record DocumentRequest(
 
         @NotBlank(message = "Käufer-E-Mail darf nicht leer sein")
         @Email(message = "Ungültige E-Mail-Adresse")
-        String buyerEmail
-) {}
+        String buyerEmail,
 
+        // Buyer address
+        String buyerStrasse,
+        String buyerHausnummer,
+        String buyerPlz,
+        String buyerOrt,
+
+        // Pricing & reservation
+        BigDecimal kaufpreis,
+        BigDecimal reservierungsgebuehr,
+        String gebuehrInWorten,
+        String zahlungsart,          // "Überweisung" or "Barzahlung"
+        String reservierungVon,
+        String reservierungBis
+) {}

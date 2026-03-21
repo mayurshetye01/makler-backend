@@ -52,6 +52,12 @@
             <version>3.0.1</version>
         </dependency>
 
+        <!-- Email -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
 
         <!-- Flyway — DB migrations (flyway-core includes PostgreSQL support in Flyway 9.x) -->
         <dependency>

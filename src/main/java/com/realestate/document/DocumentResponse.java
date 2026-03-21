@@ -1,5 +1,6 @@
 package com.realestate.document;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 public record DocumentResponse(
@@ -8,7 +9,16 @@ public record DocumentResponse(
         String propertyAddress,
         String buyerName,
         String buyerEmail,
-        String skribbleDocumentId,
+        String buyerStrasse,
+        String buyerHausnummer,
+        String buyerPlz,
+        String buyerOrt,
+        BigDecimal kaufpreis,
+        BigDecimal reservierungsgebuehr,
+        String gebuehrInWorten,
+        String zahlungsart,
+        String reservierungVon,
+        String reservierungBis,
         SignatureStatus status,
         Instant createdAt
 ) {
@@ -16,13 +26,21 @@ public record DocumentResponse(
         return new DocumentResponse(
                 d.getId(),
                 d.getProperty().getId(),
-                d.getProperty().getAddress(),
+                d.getProperty().getAdresseobjekt(),   // fix: was getAddress()
                 d.getBuyerName(),
                 d.getBuyerEmail(),
-                d.getSkribbleDocumentId(),
+                d.getBuyerStrasse(),
+                d.getBuyerHausnummer(),
+                d.getBuyerPlz(),
+                d.getBuyerOrt(),
+                d.getKaufpreis(),
+                d.getReservierungsgebuehr(),
+                d.getGebuehrInWorten(),
+                d.getZahlungsart(),
+                d.getReservierungVon(),
+                d.getReservierungBis(),
                 d.getStatus(),
                 d.getCreatedAt()
         );
     }
 }
-

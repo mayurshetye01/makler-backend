@@ -4,6 +4,7 @@ import com.realestate.property.Property;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -24,15 +25,29 @@ public class Document {
     @Column(nullable = false)
     private String buyerEmail;
 
-    /** Absolute or relative path of the filled PDF on the local filesystem (MVP) */
-    private String localPdfPath;
+    // Buyer address
+    private String buyerStrasse;
+    private String buyerHausnummer;
+    private String buyerPlz;
+    private String buyerOrt;
 
-    /** Document ID returned by Skribble after creating a signature request */
-    private String skribbleDocumentId;
+    // Reservation / pricing
+    @Column(precision = 12, scale = 2)
+    private BigDecimal kaufpreis;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal reservierungsgebuehr;
+
+    private String gebuehrInWorten;
+    private String zahlungsart;
+    private String reservierungVon;
+    private String reservierungBis;
+
+    private String localPdfPath;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private SignatureStatus status = SignatureStatus.PENDING;
+    private SignatureStatus status = SignatureStatus.SENT;
 
     @CreationTimestamp
     private Instant createdAt;
@@ -50,15 +65,41 @@ public class Document {
     public String getBuyerEmail() { return buyerEmail; }
     public void setBuyerEmail(String buyerEmail) { this.buyerEmail = buyerEmail; }
 
+    public String getBuyerStrasse() { return buyerStrasse; }
+    public void setBuyerStrasse(String buyerStrasse) { this.buyerStrasse = buyerStrasse; }
+
+    public String getBuyerHausnummer() { return buyerHausnummer; }
+    public void setBuyerHausnummer(String buyerHausnummer) { this.buyerHausnummer = buyerHausnummer; }
+
+    public String getBuyerPlz() { return buyerPlz; }
+    public void setBuyerPlz(String buyerPlz) { this.buyerPlz = buyerPlz; }
+
+    public String getBuyerOrt() { return buyerOrt; }
+    public void setBuyerOrt(String buyerOrt) { this.buyerOrt = buyerOrt; }
+
+    public BigDecimal getKaufpreis() { return kaufpreis; }
+    public void setKaufpreis(BigDecimal kaufpreis) { this.kaufpreis = kaufpreis; }
+
+    public BigDecimal getReservierungsgebuehr() { return reservierungsgebuehr; }
+    public void setReservierungsgebuehr(BigDecimal reservierungsgebuehr) { this.reservierungsgebuehr = reservierungsgebuehr; }
+
+    public String getGebuehrInWorten() { return gebuehrInWorten; }
+    public void setGebuehrInWorten(String gebuehrInWorten) { this.gebuehrInWorten = gebuehrInWorten; }
+
+    public String getZahlungsart() { return zahlungsart; }
+    public void setZahlungsart(String zahlungsart) { this.zahlungsart = zahlungsart; }
+
+    public String getReservierungVon() { return reservierungVon; }
+    public void setReservierungVon(String reservierungVon) { this.reservierungVon = reservierungVon; }
+
+    public String getReservierungBis() { return reservierungBis; }
+    public void setReservierungBis(String reservierungBis) { this.reservierungBis = reservierungBis; }
+
     public String getLocalPdfPath() { return localPdfPath; }
     public void setLocalPdfPath(String localPdfPath) { this.localPdfPath = localPdfPath; }
-
-    public String getSkribbleDocumentId() { return skribbleDocumentId; }
-    public void setSkribbleDocumentId(String skribbleDocumentId) { this.skribbleDocumentId = skribbleDocumentId; }
 
     public SignatureStatus getStatus() { return status; }
     public void setStatus(SignatureStatus status) { this.status = status; }
 
     public Instant getCreatedAt() { return createdAt; }
 }
-

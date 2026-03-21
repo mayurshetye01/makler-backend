@@ -14,35 +14,22 @@ import java.util.List;
 public class DocumentController {
 
     private final DocumentService documentService;
-    private final DocumentRepository documentRepository;
 
-    public DocumentController(DocumentService documentService, DocumentRepository documentRepository) {
+    public DocumentController(DocumentService documentService) {
         this.documentService = documentService;
-        this.documentRepository = documentRepository;
     }
 
-    /** Send a Kaufabsichtserklärung to a buyer for e-signature via Skribble. */
+    /** Fill the PDF and send it to the buyer's email. */
     @PostMapping("/send")
     public ResponseEntity<DocumentResponse> send(@Valid @RequestBody DocumentRequest request) throws IOException {
         DocumentResponse response = documentService.sendDocument(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /** List all documents (useful for checking signature status). */
+    /** List all sent documents. */
     @GetMapping
     public List<DocumentResponse> getAll() {
-        return documentRepository.findAll()
-                .stream()
-                .map(DocumentResponse::from)
-                .toList();
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<DocumentResponse> getOne(@PathVariable Long id) {
-        return documentRepository.findById(id)
-                .map(DocumentResponse::from)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return documentService.getAllDocuments();
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
@@ -56,4 +43,3 @@ public class DocumentController {
                 .body("PDF-Fehler: " + ex.getMessage());
     }
 }
-
