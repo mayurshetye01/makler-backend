@@ -3,7 +3,6 @@ package com.realestate.v1.controller;
 import com.realestate.v1.dto.MaklerVertragDto;
 import com.realestate.v1.service.MaklerVertragService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -21,8 +20,9 @@ public class MaklerVertragController {
 
     /** Send a Maklervertrag to the seller for e-signature via Skribble. */
     @PostMapping("/send")
-    public ResponseEntity<MaklerVertragDto> send(@RequestBody MaklerVertragDto dto) throws IOException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.sendVertrag(dto));
+    @ResponseStatus(HttpStatus.CREATED)
+    public MaklerVertragDto send(@RequestBody MaklerVertragDto dto) throws IOException {
+        return service.sendVertrag(dto);
     }
 
     @GetMapping

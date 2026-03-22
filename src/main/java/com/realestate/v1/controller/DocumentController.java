@@ -3,7 +3,6 @@ package com.realestate.v1.controller;
 import com.realestate.v1.dto.DocumentDto;
 import com.realestate.v1.service.DocumentService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -21,8 +20,9 @@ public class DocumentController {
 
     /** Fill the PDF and send it to the buyer's email. */
     @PostMapping("/send")
-    public ResponseEntity<DocumentDto> send(@RequestBody DocumentDto dto) throws IOException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(documentService.sendDocument(dto));
+    @ResponseStatus(HttpStatus.CREATED)
+    public DocumentDto send(@RequestBody DocumentDto dto) throws IOException {
+        return documentService.sendDocument(dto);
     }
 
     /** List all sent documents. */
