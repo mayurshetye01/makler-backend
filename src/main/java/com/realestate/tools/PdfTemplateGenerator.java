@@ -27,6 +27,8 @@ import java.util.List;
  */
 public class PdfTemplateGenerator {
 
+
+    // TODO: Remove this class
     public static void main(String[] args) throws IOException {
         String baseDir = "src/main/resources/templates/";
         new File(baseDir).mkdirs();
