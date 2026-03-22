@@ -11,7 +11,13 @@ CREATE TABLE properties (
 
     -- Owner contact
     name1                VARCHAR(400),
-    adresseobjekt        VARCHAR(400) NOT NULL,
+    strasse              VARCHAR(400),
+    hausnummer           VARCHAR(50),
+    plz                  VARCHAR(20),
+    ort                  VARCHAR(400),
+    adresseobjekt        VARCHAR(400) GENERATED ALWAYS AS (
+                             TRIM(COALESCE(strasse,'') || ' ' || COALESCE(hausnummer,'') || ', ' || COALESCE(plz,'') || ' ' || COALESCE(ort,''))
+                         ) STORED,
     telefon1             VARCHAR(400),
     email                VARCHAR(400),
     anzahl_eigentuemer   INTEGER,

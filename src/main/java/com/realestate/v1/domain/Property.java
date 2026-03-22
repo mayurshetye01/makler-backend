@@ -43,8 +43,20 @@ public class Property {
     /** Name des Eigentümers / Kontaktperson */
     private String name1;
 
-    /** Adresse des Objekts (single combined string as entered in the form) */
-    @Column(nullable = false)
+    /** Straße des Objekts */
+    private String strasse;
+
+    /** Hausnummer */
+    private String hausnummer;
+
+    /** Postleitzahl */
+    private String plz;
+
+    /** Ort */
+    private String ort;
+
+    /** Adresse des Objekts — generated column (read-only) */
+    @Column(nullable = false, insertable = false, updatable = false)
     private String adresseobjekt;
 
     /** Telefon Privat */

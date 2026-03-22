@@ -47,10 +47,13 @@ public class PdfTemplateService {
         String buyerAddressLine = safe(dto.getBuyerStrasse())
                 + (dto.getBuyerHausnummer() != null ? " " + dto.getBuyerHausnummer() : "");
 
+        String immobilieAdresse = safe(property.getStrasse())
+                + (property.getHausnummer() != null ? " " + property.getHausnummer() : "");
+
         Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("immobilie-adresse", property.getAdresseobjekt());
-        //fields.put("immobilie-plz", property.getPlz());
-        //fields.put("immobilie-ort", property.getOrt());
+        fields.put("immobilie-adresse",  immobilieAdresse.trim());
+        fields.put("immobilie-plz",      safe(property.getPlz()));
+        fields.put("immobilie-ort",      safe(property.getOrt()));
         fields.put("immobilie-kaufpreis", formatPrice(dto.getKaufpreis()));
 
         fields.put("kaufinteressent-name", dto.getBuyerName());
