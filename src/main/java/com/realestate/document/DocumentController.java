@@ -1,7 +1,6 @@
 package com.realestate.document;
 
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,14 +20,13 @@ public class DocumentController {
 
     /** Fill the PDF and send it to the buyer's email. */
     @PostMapping("/send")
-    public ResponseEntity<DocumentResponse> send(@Valid @RequestBody DocumentRequest request) throws IOException {
-        DocumentResponse response = documentService.sendDocument(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<DocumentDto> send(@RequestBody DocumentDto dto) throws IOException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(documentService.sendDocument(dto));
     }
 
     /** List all sent documents. */
     @GetMapping
-    public List<DocumentResponse> getAll() {
+    public List<DocumentDto> getAll() {
         return documentService.getAllDocuments();
     }
 

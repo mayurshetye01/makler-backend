@@ -1,28 +1,32 @@
 package com.realestate.vertrag;
 
-import com.realestate.property.Property;
-import org.mapstruct.*;
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Component;
 
-@Mapper(componentModel = "spring")
-public interface MaklerVertragMapper {
+@Component
+public class MaklerVertragMapper {
+
+    private final ModelMapper mm;
+
+    public MaklerVertragMapper(ModelMapper mm) {
+        this.mm = mm;
+    }
+
+    /** Map a MaklerVertragDto (inbound) to a new entity. Property is set by the service. */
+    public MaklerVertrag toEntity(MaklerVertragDto dto) {
+        return mm.map(dto, MaklerVertrag.class);
+    }
 
     /**
-     * Map a MaklerVertragRequest + resolved Property to a new MaklerVertrag entity.
-     * The property association is set explicitly by the service after this call.
+     * Map a MaklerVertrag entity to a MaklerVertragDto (outbound).
+     * Manually sets the derived fields propertyId and propertyAddress.
      */
-    @Mapping(target = "id",          ignore = true)
-    @Mapping(target = "property",    ignore = true)
-    @Mapping(target = "status",      ignore = true)
-    @Mapping(target = "localPdfPath",ignore = true)
-    @Mapping(target = "createdAt",   ignore = true)
-    MaklerVertrag toEntity(MaklerVertragRequest request);
-
-    /**
-     * Map a MaklerVertrag entity to a MaklerVertragResponse DTO.
-     * Flattens the nested property association into propertyId and propertyAddress.
-     */
-    @Mapping(target = "propertyId",      source = "property.id")
-    @Mapping(target = "propertyAddress", source = "property.adresseobjekt")
-    MaklerVertragResponse toResponse(MaklerVertrag vertrag);
+    public MaklerVertragDto toDto(MaklerVertrag vertrag) {
+        MaklerVertragDto dto = mm.map(vertrag, MaklerVertragDto.class);
+        if (vertrag.getProperty() != null) {
+            dto.setPropertyId(vertrag.getProperty().getId());
+            dto.setPropertyAddress(vertrag.getProperty().getAdresseobjekt());
+        }
+        return dto;
+    }
 }
-

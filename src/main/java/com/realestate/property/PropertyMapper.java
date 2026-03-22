@@ -1,36 +1,29 @@
 package com.realestate.property;
 
-import org.mapstruct.*;
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Component;
 
-/**
- * MapStruct mapper for Property ↔ DTOs.
- *
- * Uses componentModel = "spring" so the generated implementation is a Spring bean
- * and can be injected via @Autowired / constructor injection.
- */
-@Mapper(componentModel = "spring")
-public interface PropertyMapper {
+@Component
+public class PropertyMapper {
 
-    /** Map a PropertyRequest onto a new Property entity. Status is set by the service. */
-    @Mapping(target = "id",         ignore = true)
-    @Mapping(target = "status",     ignore = true)
-    @Mapping(target = "onOfficeId", ignore = true)
-    @Mapping(target = "createdAt",  ignore = true)
-    @Mapping(target = "updatedAt",  ignore = true)
-    Property toEntity(PropertyRequest request);
+    private final ModelMapper mm;
 
-    /**
-     * Apply a PropertyRequest onto an existing Property entity (for updates).
-     * All mapped fields are overwritten; id, status, onOfficeId, timestamps are left alone.
-     */
-    @Mapping(target = "id",         ignore = true)
-    @Mapping(target = "status",     ignore = true)
-    @Mapping(target = "onOfficeId", ignore = true)
-    @Mapping(target = "createdAt",  ignore = true)
-    @Mapping(target = "updatedAt",  ignore = true)
-    void updateEntity(PropertyRequest request, @MappingTarget Property property);
+    public PropertyMapper(ModelMapper mm) {
+        this.mm = mm;
+    }
 
-    /** Map a Property entity to a PropertyResponse DTO. */
-    PropertyResponse toResponse(Property property);
+    /** Map a PropertyDto (inbound) onto a new Property entity. */
+    public Property toEntity(PropertyDto dto) {
+        return mm.map(dto, Property.class);
+    }
+
+    /** Apply a PropertyDto onto an existing Property entity (for updates). */
+    public void updateEntity(PropertyDto dto, Property property) {
+        mm.map(dto, property);
+    }
+
+    /** Map a Property entity to a PropertyDto (outbound). */
+    public PropertyDto toDto(Property property) {
+        return mm.map(property, PropertyDto.class);
+    }
 }
-

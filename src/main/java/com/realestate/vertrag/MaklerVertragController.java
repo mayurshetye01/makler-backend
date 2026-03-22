@@ -1,7 +1,6 @@
 package com.realestate.vertrag;
 
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,18 +20,17 @@ public class MaklerVertragController {
 
     /** Send a Maklervertrag to the seller for e-signature via Skribble. */
     @PostMapping("/send")
-    public ResponseEntity<MaklerVertragResponse> send(@Valid @RequestBody MaklerVertragRequest request)
-            throws IOException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.sendVertrag(request));
+    public ResponseEntity<MaklerVertragDto> send(@RequestBody MaklerVertragDto dto) throws IOException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.sendVertrag(dto));
     }
 
     @GetMapping
-    public List<MaklerVertragResponse> getAll() {
+    public List<MaklerVertragDto> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/by-property/{propertyId}")
-    public List<MaklerVertragResponse> getByProperty(@PathVariable Long propertyId) {
+    public List<MaklerVertragDto> getByProperty(@PathVariable Long propertyId) {
         return service.getByProperty(propertyId);
     }
 
@@ -47,4 +45,3 @@ public class MaklerVertragController {
                 .body("PDF-Fehler: " + ex.getMessage());
     }
 }
-

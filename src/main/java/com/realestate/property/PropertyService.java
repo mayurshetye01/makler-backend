@@ -28,44 +28,37 @@ public class PropertyService {
         this.onOfficeClient     = onOfficeClient;
     }
 
-    /**
-     * Saves the property to Postgres first (DB-first pattern).
-     * Then attempts to sync to onOffice. If onOffice is unavailable the
-     * property remains as DRAFT and can be retried via {@link #syncToOnOffice(Long)}.
-     */
-    public PropertyResponse createProperty(PropertyRequest request) {
-        Property property = propertyMapper.toEntity(request);
+    public PropertyDto createProperty(PropertyDto dto) {
+        Property property = propertyMapper.toEntity(dto);
+        property.setStatus(PropertyStatus.DRAFT);
         property = propertyRepository.save(property);
-        log.info("Property saved locally with id={}, status=DRAFT", property.getId());
-
+        log.info("Property saved locally with id={}", property.getId());
         property = attemptOnOfficeSync(property);
-        return propertyMapper.toResponse(property);
+        return propertyMapper.toDto(property);
     }
 
     @Transactional(readOnly = true)
-    public List<PropertyResponse> getAllProperties() {
+    public List<PropertyDto> getAllProperties() {
         return propertyRepository.findAll().stream()
-                .map(propertyMapper::toResponse)
+                .map(propertyMapper::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public PropertyResponse getProperty(Long id) {
-        return propertyMapper.toResponse(findById(id));
+    public PropertyDto getProperty(Long id) {
+        return propertyMapper.toDto(findById(id));
     }
 
-    public PropertyResponse updateProperty(Long id, PropertyRequest request) {
+    public PropertyDto updateProperty(Long id, PropertyDto dto) {
         Property property = findById(id);
-        propertyMapper.updateEntity(request, property);
+        propertyMapper.updateEntity(dto, property);
         property = propertyRepository.save(property);
-        log.info("Property id={} updated locally", property.getId());
-        return propertyMapper.toResponse(property);
+        log.info("Property id={} updated", property.getId());
+        return propertyMapper.toDto(property);
     }
 
-    public PropertyResponse syncToOnOffice(Long id) {
-        Property property = findById(id);
-        property = attemptOnOfficeSync(property);
-        return propertyMapper.toResponse(property);
+    public PropertyDto syncToOnOffice(Long id) {
+        return propertyMapper.toDto(attemptOnOfficeSync(findById(id)));
     }
 
     // ── helpers ───────────────────────────────────────────────────────────
@@ -83,7 +76,7 @@ public class PropertyService {
             property = propertyRepository.save(property);
             log.info("Property id={} synced to onOffice, onOfficeId={}", property.getId(), onOfficeId);
         } catch (OnOfficeException e) {
-            log.warn("onOffice sync failed for property id={}: {}. Property stays as DRAFT.", property.getId(), e.getMessage());
+            log.warn("onOffice sync failed for property id={}: {}. Stays DRAFT.", property.getId(), e.getMessage());
         }
         return property;
     }

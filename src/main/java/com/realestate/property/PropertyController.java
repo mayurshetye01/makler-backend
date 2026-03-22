@@ -19,28 +19,27 @@ public class PropertyController {
     }
 
     @PostMapping
-    public ResponseEntity<PropertyResponse> create(@Valid @RequestBody PropertyRequest request) {
-        PropertyResponse response = propertyService.createProperty(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<PropertyDto> create(@RequestBody PropertyDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(propertyService.createProperty(dto));
     }
 
     @GetMapping
-    public List<PropertyResponse> getAll() {
+    public List<PropertyDto> getAll() {
         return propertyService.getAllProperties();
     }
 
     @GetMapping("/{id}")
-    public PropertyResponse getOne(@PathVariable Long id) {
+    public PropertyDto getOne(@PathVariable Long id) {
         return propertyService.getProperty(id);
     }
 
     @PutMapping("/{id}")
-    public PropertyResponse update(@PathVariable Long id, @Valid @RequestBody PropertyRequest request) {
-        return propertyService.updateProperty(id, request);
+    public PropertyDto update(@PathVariable Long id, @RequestBody PropertyDto dto) {
+        return propertyService.updateProperty(id, dto);
     }
 
     @PostMapping("/{id}/sync")
-    public PropertyResponse sync(@PathVariable Long id) {
+    public PropertyDto sync(@PathVariable Long id) {
         return propertyService.syncToOnOffice(id);
     }
 
@@ -51,4 +50,3 @@ public class PropertyController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 }
-

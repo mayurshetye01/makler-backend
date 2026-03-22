@@ -61,11 +61,11 @@ public class MaklerVertragService {
      * 4. Send PDF as email attachment to the seller (Auftraggeber)
      * 5. Persist MaklerVertrag entity with status SENT
      */
-    public MaklerVertragResponse sendVertrag(MaklerVertragRequest request) throws IOException {
-        Property property = propertyRepository.findById(request.propertyId())
-                .orElseThrow(() -> new EntityNotFoundException("Immobilie nicht gefunden: " + request.propertyId()));
+    public MaklerVertragDto sendVertrag(MaklerVertragDto dto) throws IOException {
+        Property property = propertyRepository.findById(dto.getPropertyId())
+                .orElseThrow(() -> new EntityNotFoundException("Immobilie nicht gefunden: " + dto.getPropertyId()));
 
-        byte[] filledPdf = fillTemplate(request, property);
+        byte[] filledPdf = fillTemplate(dto, property);
 
         Files.createDirectories(outputDir);
         String filename = "maklervertrag-" + UUID.randomUUID() + ".pdf";
@@ -73,73 +73,66 @@ public class MaklerVertragService {
         Files.write(outputPath, filledPdf);
         log.info("Maklervertrag PDF saved: {}", outputPath.toAbsolutePath());
 
-        MaklerVertrag vertrag = vertragMapper.toEntity(request);
+        MaklerVertrag vertrag = vertragMapper.toEntity(dto);
         vertrag.setProperty(property);
         vertrag.setLocalPdfPath(outputPath.toAbsolutePath().toString());
 
         try {
-            sendEmail(request.email(), request.vor(), property.getAdresseobjekt(), filledPdf, filename);
+            sendEmail(dto.getEmail(), dto.getVor(), property.getAdresseobjekt(), filledPdf, filename);
             vertrag.setStatus(VertragStatus.SENT);
-            log.info("Maklervertrag email sent to {}", request.email());
+            log.info("Maklervertrag email sent to {}", dto.getEmail());
         } catch (Exception e) {
-            log.error("Email sending failed for Maklervertrag: {}", e.getMessage(), e);
+            log.error("Email sending failed: {}", e.getMessage(), e);
             vertrag.setStatus(VertragStatus.DRAFT);
         }
 
         vertrag = vertragRepository.save(vertrag);
         log.info("MaklerVertrag id={} persisted with status={}", vertrag.getId(), vertrag.getStatus());
-        return vertragMapper.toResponse(vertrag);
+        return vertragMapper.toDto(vertrag);
     }
 
     @Transactional(readOnly = true)
-    public List<MaklerVertragResponse> getAll() {
-        return vertragRepository.findAll().stream()
-                .map(vertragMapper::toResponse)
-                .toList();
+    public List<MaklerVertragDto> getAll() {
+        return vertragRepository.findAll().stream().map(vertragMapper::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<MaklerVertragResponse> getByProperty(Long propertyId) {
+    public List<MaklerVertragDto> getByProperty(Long propertyId) {
         return vertragRepository.findByPropertyId(propertyId).stream()
-                .map(vertragMapper::toResponse)
-                .toList();
+                .map(vertragMapper::toDto).toList();
     }
 
     // ── PDF filling ───────────────────────────────────────────────────────
 
-    private byte[] fillTemplate(MaklerVertragRequest req, Property property) throws IOException {
-        ClassPathResource templateResource = new ClassPathResource(TEMPLATE_PATH);
-
-        try (PDDocument pdf = Loader.loadPDF(templateResource.getContentAsByteArray());
+    private byte[] fillTemplate(MaklerVertragDto dto, Property property) throws IOException {
+        try (PDDocument pdf = Loader.loadPDF(new ClassPathResource(TEMPLATE_PATH).getContentAsByteArray());
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             PDAcroForm acroForm = pdf.getDocumentCatalog().getAcroForm();
-            if (acroForm == null) {
-                throw new IllegalStateException("Maklervertrag PDF template has no AcroForm fields");
-            }
+            if (acroForm == null) throw new IllegalStateException("No AcroForm in template");
 
-            setField(acroForm, "vor",                           req.vor());
-            setField(acroForm, "strasse",                       req.strasse());
-            setField(acroForm, "postleitzahl",                  req.postleitzahl());
-            setField(acroForm, "ort",                           req.ort());
-            setField(acroForm, "legitimationsdokument",         req.legitimationsdokument());
-            setField(acroForm, "geburtsdatum",                  req.geburtsdatum());
-            setField(acroForm, "staatsangehorigkeit",           req.staatsangehorigkeit());
-            setField(acroForm, "objektart",                     req.objektart() != null ? req.objektart() : property.getObjektart());
-            setField(acroForm, "grandbuch",                     req.grandbuch());
-            setField(acroForm, "hausnummer",                    req.hausnummer() != null ? req.hausnummer() : property.getAdresseobjekt());
-            setField(acroForm, "angestrebter",                  req.angestrebter() != null ? req.angestrebter()
+            setField(acroForm, "vor",                           dto.getVor());
+            setField(acroForm, "strasse",                       dto.getStrasse());
+            setField(acroForm, "postleitzahl",                  dto.getPostleitzahl());
+            setField(acroForm, "ort",                           dto.getOrt());
+            setField(acroForm, "legitimationsdokument",         dto.getLegitimationsdokument());
+            setField(acroForm, "geburtsdatum",                  dto.getGeburtsdatum());
+            setField(acroForm, "staatsangehorigkeit",           dto.getStaatsangehorigkeit());
+            setField(acroForm, "objektart",                     dto.getObjektart() != null ? dto.getObjektart() : property.getObjektart());
+            setField(acroForm, "grandbuch",                     dto.getGrandbuch());
+            setField(acroForm, "hausnummer",                    dto.getHausnummer() != null ? dto.getHausnummer() : property.getAdresseobjekt());
+            setField(acroForm, "angestrebter",                  dto.getAngestrebter() != null ? dto.getAngestrebter()
                     : (property.getPreisvorstellung() != null ? property.getPreisvorstellung().toPlainString() : ""));
-            setField(acroForm, "vertragslaufzeit",              req.vertragslaufzeit());
-            setField(acroForm, "zusatzliche",                   req.zusatzliche());
-            setField(acroForm, "ortdatum",                      req.ortdatum());
-            setField(acroForm, "email",                         req.email());
-            setField(acroForm, "anmerkungen",                   req.anmerkungen());
-            setField(acroForm, "bestelltam",                    req.bestelltam());
-            setField(acroForm, "namedesverbrauchers",           req.namedesverbrauchers());
-            setField(acroForm, "anschriftdesverbrauchers",      req.anschriftdesverbrauchers());
-            setField(acroForm, "eintragung",                    req.eintragung());
-            setField(acroForm, "berufshaftpflichtversicherung", req.berufshaftpflichtversicherung());
+            setField(acroForm, "vertragslaufzeit",              dto.getVertragslaufzeit());
+            setField(acroForm, "zusatzliche",                   dto.getZusatzliche());
+            setField(acroForm, "ortdatum",                      dto.getOrtdatum());
+            setField(acroForm, "email",                         dto.getEmail());
+            setField(acroForm, "anmerkungen",                   dto.getAnmerkungen());
+            setField(acroForm, "bestelltam",                    dto.getBestelltam());
+            setField(acroForm, "namedesverbrauchers",           dto.getNamedesverbrauchers());
+            setField(acroForm, "anschriftdesverbrauchers",      dto.getAnschriftdesverbrauchers());
+            setField(acroForm, "eintragung",                    dto.getEintragung());
+            setField(acroForm, "berufshaftpflichtversicherung", dto.getBerufshaftpflichtversicherung());
 
             acroForm.flatten();
             pdf.save(out);
@@ -147,43 +140,26 @@ public class MaklerVertragService {
         }
     }
 
-    private void setField(PDAcroForm acroForm, String fieldName, String value) {
-        PDField field = acroForm.getField(fieldName);
+    private void setField(PDAcroForm form, String name, String value) {
+        PDField field = form.getField(name);
         if (field != null) {
-            try {
-                field.setValue(value != null ? value : "");
-            } catch (IOException e) {
-                log.warn("Could not set field '{}': {}", fieldName, e.getMessage());
-            }
-        } else {
-            log.debug("AcroForm field '{}' not found in template — skipping", fieldName);
+            try { field.setValue(value != null ? value : ""); }
+            catch (IOException e) { log.warn("Could not set field '{}': {}", name, e.getMessage()); }
         }
     }
 
     // ── Email ─────────────────────────────────────────────────────────────
 
-    private void sendEmail(String toEmail, String sellerName, String propertyAddress,
-                           byte[] pdfBytes, String filename) throws Exception {
-        MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-        helper.setFrom(mailFrom);
-        helper.setTo(toEmail);
-        helper.setSubject("Maklervertrag – " + propertyAddress);
-        helper.setText(
-            "Sehr geehrte/r " + sellerName + ",\n\n" +
-            "anbei erhalten Sie den Maklervertrag für das Objekt:\n" +
-            propertyAddress + "\n\n" +
-            "Bitte drucken Sie das Dokument aus, unterschreiben Sie es und senden " +
-            "Sie es an uns zurück.\n\n" +
-            "Mit freundlichen Grüßen\n" +
-            "Traum Immobilien Projekt\n" +
-            "Tuncer ERZURUM\n" +
-            "info@traumimmobilien-projekt.de\n" +
-            "+49 178 722 3330"
-        );
-
-        helper.addAttachment(filename, () -> new java.io.ByteArrayInputStream(pdfBytes));
-        mailSender.send(message);
+    private void sendEmail(String to, String name, String address, byte[] pdf, String filename) throws Exception {
+        MimeMessage msg = mailSender.createMimeMessage();
+        MimeMessageHelper h = new MimeMessageHelper(msg, true, "UTF-8");
+        h.setFrom(mailFrom);
+        h.setTo(to);
+        h.setSubject("Maklervertrag – " + address);
+        h.setText("Sehr geehrte/r " + name + ",\n\nanbei erhalten Sie den Maklervertrag für das Objekt:\n" + address +
+                  "\n\nBitte drucken Sie das Dokument aus, unterschreiben Sie es und senden Sie es an uns zurück." +
+                  "\n\nMit freundlichen Grüßen\nTraum Immobilien Projekt\ninfo@traumimmobilien-projekt.de");
+        h.addAttachment(filename, () -> new java.io.ByteArrayInputStream(pdf));
+        mailSender.send(msg);
     }
 }
