@@ -1,5 +1,7 @@
-package com.realestate.property;
+package com.realestate.v1.mapper;
 
+import com.realestate.v1.domain.Property;
+import com.realestate.v1.dto.PropertyDto;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 

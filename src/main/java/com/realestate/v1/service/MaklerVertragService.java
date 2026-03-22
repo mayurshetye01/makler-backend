@@ -1,7 +1,12 @@
-package com.realestate.vertrag;
+package com.realestate.v1.service;
 
-import com.realestate.property.Property;
-import com.realestate.property.PropertyRepository;
+import com.realestate.v1.domain.Property;
+import com.realestate.v1.domain.MaklerVertrag;
+import com.realestate.v1.dto.MaklerVertragDto;
+import com.realestate.v1.mapper.MaklerVertragMapper;
+import com.realestate.v1.repository.PropertyRepository;
+import com.realestate.v1.repository.MaklerVertragRepository;
+import com.realestate.v1.enums.VertragStatus;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.pdfbox.Loader;

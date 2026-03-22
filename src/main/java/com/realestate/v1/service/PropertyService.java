@@ -1,7 +1,12 @@
-package com.realestate.property;
+package com.realestate.v1.service;
 
 import com.realestate.integration.onoffice.OnOfficeClient;
 import com.realestate.integration.onoffice.OnOfficeException;
+import com.realestate.v1.enums.PropertyStatus;
+import com.realestate.v1.domain.Property;
+import com.realestate.v1.dto.PropertyDto;
+import com.realestate.v1.mapper.PropertyMapper;
+import com.realestate.v1.repository.PropertyRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,5 +1,7 @@
-package com.realestate.vertrag;
+package com.realestate.v1.mapper;
 
+import com.realestate.v1.domain.MaklerVertrag;
+import com.realestate.v1.dto.MaklerVertragDto;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 

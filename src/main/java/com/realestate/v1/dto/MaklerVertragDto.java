@@ -1,4 +1,4 @@
-package com.realestate.vertrag;
+package com.realestate.v1.dto;
 
 import lombok.Data;
 

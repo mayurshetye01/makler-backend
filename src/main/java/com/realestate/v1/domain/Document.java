@@ -1,6 +1,6 @@
-package com.realestate.document;
+package com.realestate.v1.domain;
 
-import com.realestate.property.Property;
+import com.realestate.v1.enums.SignatureStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

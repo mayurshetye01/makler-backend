@@ -1,6 +1,6 @@
 package com.realestate.integration.onoffice;
 
-import com.realestate.property.Property;
+import com.realestate.v1.domain.Property;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 

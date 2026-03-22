@@ -1,5 +1,6 @@
-package com.realestate.vertrag;
+package com.realestate.v1.repository;
 
+import com.realestate.v1.domain.MaklerVertrag;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

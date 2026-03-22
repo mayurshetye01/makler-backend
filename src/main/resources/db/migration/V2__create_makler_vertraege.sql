@@ -1,5 +1,5 @@
 -- V2__create_makler_vertraege.sql
--- Mirrors com.realestate.vertrag.MaklerVertrag
+-- Mirrors com.realestate.v1.domain.MaklerVertrag
 
 CREATE TABLE makler_vertraege (
     id                           BIGSERIAL PRIMARY KEY,

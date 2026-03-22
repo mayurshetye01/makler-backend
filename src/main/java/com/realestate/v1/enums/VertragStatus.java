@@ -1,4 +1,4 @@
-package com.realestate.vertrag;
+package com.realestate.v1.enums;
 
 public enum VertragStatus {
     DRAFT,

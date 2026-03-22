@@ -1,5 +1,5 @@
 -- V1__create_properties.sql
--- Mirrors com.realestate.property.Property
+-- Mirrors com.realestate.v1.domain.Property
 
 CREATE TABLE properties (
     id                   BIGSERIAL PRIMARY KEY,

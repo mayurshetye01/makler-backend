@@ -1,7 +1,12 @@
-package com.realestate.document;
+package com.realestate.v1.service;
 
-import com.realestate.property.Property;
-import com.realestate.property.PropertyRepository;
+import com.realestate.v1.enums.SignatureStatus;
+import com.realestate.v1.domain.Property;
+import com.realestate.v1.repository.PropertyRepository;
+import com.realestate.v1.domain.Document;
+import com.realestate.v1.dto.DocumentDto;
+import com.realestate.v1.mapper.DocumentMapper;
+import com.realestate.v1.repository.DocumentRepository;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.pdfbox.Loader;

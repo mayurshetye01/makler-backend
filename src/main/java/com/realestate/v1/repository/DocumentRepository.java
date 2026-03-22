@@ -1,5 +1,6 @@
-package com.realestate.document;
+package com.realestate.v1.repository;
 
+import com.realestate.v1.domain.Document;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 

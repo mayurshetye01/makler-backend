@@ -1,5 +1,5 @@
 -- V3__create_documents.sql
--- Mirrors com.realestate.document.Document
+-- Mirrors com.realestate.v1.domain.Document
 
 CREATE TABLE documents (
     id                      BIGSERIAL PRIMARY KEY,
