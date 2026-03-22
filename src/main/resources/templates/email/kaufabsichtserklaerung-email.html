@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="de">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaufabsichtserklärung</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: #f4f4f5;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1a1a2e;
+        }
+        .wrapper {
+            max-width: 620px;
+            margin: 32px auto;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .header {
+            background-color: #1a1a2e;
+            padding: 28px 36px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+            color: #ffffff;
+            letter-spacing: 0.4px;
+        }
+        .header p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #a0aec0;
+        }
+        .body {
+            padding: 32px 36px;
+        }
+        .greeting {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .text {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #374151;
+            margin-bottom: 16px;
+        }
+        .detail-box {
+            background: #f8f9fa;
+            border-left: 4px solid #1a1a2e;
+            border-radius: 6px;
+            padding: 16px 20px;
+            margin: 24px 0;
+        }
+        .detail-box .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        .detail-box .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 36px;
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            border-top: 1px solid #e5e7eb;
+        }
+        .footer a {
+            color: #1a1a2e;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Traum Immobilien Projekt</h1>
+        <p>Kaufabsichtserklärung</p>
+    </div>
+
+    <!-- Body -->
+    <div class="body">
+        <p class="greeting">Sehr geehrte/r <span th:text="${buyerName}">Käufer</span>,</p>
+
+        <p class="text">
+            vielen Dank für Ihr Interesse. Anbei erhalten Sie die
+            <strong>Kaufabsichtserklärung</strong> für das folgende Objekt:
+        </p>
+
+        <div class="detail-box">
+            <div class="label">Objekt</div>
+            <div class="value" th:text="${propertyAddress}">Musterstraße 1, 12345 Berlin</div>
+        </div>
+
+        <p class="text">
+            Bitte lesen Sie das beigefügte Dokument sorgfältig durch.
+            Das Dokument wurde mit den erforderlichen Unterschriften versehen.
+            Bei Fragen stehen wir Ihnen jederzeit zur Verfügung.
+        </p>
+
+        <p class="text">
+            Mit freundlichen Grüßen<br />
+            <strong>Ihr Team von Traum Immobilien Projekt</strong>
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>
+            Traum Immobilien Projekt &bull;
+            <a href="mailto:info@traumimmobilien-projekt.de">info@traumimmobilien-projekt.de</a>
+        </p>
+        <p>Diese E-Mail wurde automatisch generiert. Bitte antworten Sie nicht direkt auf diese Nachricht.</p>
+    </div>
+
+</div>
+</body>
+</html>
+

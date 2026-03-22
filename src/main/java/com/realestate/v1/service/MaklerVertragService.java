@@ -7,7 +7,7 @@ import com.realestate.v1.mapper.MaklerVertragMapper;
 import com.realestate.v1.repository.PropertyRepository;
 import com.realestate.v1.repository.MaklerVertragRepository;
 import com.realestate.v1.enums.VertragStatus;
-import jakarta.mail.internet.MimeMessage;
+import com.realestate.v1.tools.EmailSender;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -17,8 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -40,7 +39,7 @@ public class MaklerVertragService {
     private final PropertyRepository propertyRepository;
     private final MaklerVertragRepository vertragRepository;
     private final MaklerVertragMapper vertragMapper;
-    private final JavaMailSender mailSender;
+    private final EmailSender emailSender;
     private final Path outputDir;
 
     @Value("${mail.from:info@traumimmobilien-projekt.de}")
@@ -49,12 +48,12 @@ public class MaklerVertragService {
     public MaklerVertragService(PropertyRepository propertyRepository,
                                 MaklerVertragRepository vertragRepository,
                                 MaklerVertragMapper vertragMapper,
-                                JavaMailSender mailSender,
+                                EmailSender emailSender,
                                 @Value("${document.output-dir:./documents}") String outputDirStr) {
         this.propertyRepository = propertyRepository;
         this.vertragRepository  = vertragRepository;
         this.vertragMapper      = vertragMapper;
-        this.mailSender         = mailSender;
+        this.emailSender        = emailSender;
         this.outputDir          = Paths.get(outputDirStr);
     }
 
@@ -83,7 +82,15 @@ public class MaklerVertragService {
         vertrag.setLocalPdfPath(outputPath.toAbsolutePath().toString());
 
         try {
-            sendEmail(dto.getEmail(), dto.getVor(), property.getAdresseobjekt(), filledPdf, filename);
+            String subject = "Maklervertrag – " + property.getAdresseobjekt();
+            Map<String, Object> model = Map.of(
+                    "name",            dto.getVor(),
+                    "propertyAddress", property.getAdresseobjekt(),
+                    "vertragslaufzeit", dto.getVertragslaufzeit() != null ? dto.getVertragslaufzeit() : "",
+                    "angestrebter",    dto.getAngestrebter() != null ? dto.getAngestrebter() : ""
+            );
+            emailSender.sendWithAttachment(dto.getEmail(), subject,
+                    "email/maklervertrag-email", model, filledPdf, filename);
             vertrag.setStatus(VertragStatus.SENT);
             log.info("Maklervertrag email sent to {}", dto.getEmail());
         } catch (Exception e) {
@@ -151,20 +158,5 @@ public class MaklerVertragService {
             try { field.setValue(value != null ? value : ""); }
             catch (IOException e) { log.warn("Could not set field '{}': {}", name, e.getMessage()); }
         }
-    }
-
-    // ── Email ─────────────────────────────────────────────────────────────
-
-    private void sendEmail(String to, String name, String address, byte[] pdf, String filename) throws Exception {
-        MimeMessage msg = mailSender.createMimeMessage();
-        MimeMessageHelper h = new MimeMessageHelper(msg, true, "UTF-8");
-        h.setFrom(mailFrom);
-        h.setTo(to);
-        h.setSubject("Maklervertrag – " + address);
-        h.setText("Sehr geehrte/r " + name + ",\n\nanbei erhalten Sie den Maklervertrag für das Objekt:\n" + address +
-                  "\n\nBitte drucken Sie das Dokument aus, unterschreiben Sie es und senden Sie es an uns zurück." +
-                  "\n\nMit freundlichen Grüßen\nTraum Immobilien Projekt\ninfo@traumimmobilien-projekt.de");
-        h.addAttachment(filename, () -> new java.io.ByteArrayInputStream(pdf));
-        mailSender.send(msg);
     }
 }

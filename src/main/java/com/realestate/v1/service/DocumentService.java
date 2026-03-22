@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -56,11 +57,12 @@ public class DocumentService {
         String filename = "kaufabsichtserklaerung-" + property.getAdresseobjekt().replaceAll("\\s+", "-") + ".pdf";
         try {
             String subject = "Kaufabsichtserklärung – " + property.getAdresseobjekt();
-            String body    = "Sehr geehrte/r " + dto.getBuyerName() + ",\n\nanbei erhalten Sie die Kaufabsichtserklärung für das Objekt:\n"
-                           + property.getAdresseobjekt()
-                           + "\n\nBitte drucken Sie das Dokument aus, unterschreiben Sie es und senden Sie es an uns zurück."
-                           + "\n\nMit freundlichen Grüßen\nTraum Immobilien Projekt\ninfo@traumimmobilien-projekt.de";
-            emailSender.sendWithAttachment(dto.getBuyerEmail(), subject, body, filledPdf, filename);
+            Map<String, Object> model = Map.of(
+                    "buyerName",       dto.getBuyerName(),
+                    "propertyAddress", property.getAdresseobjekt()
+            );
+            emailSender.sendWithAttachment(dto.getBuyerEmail(), subject,
+                    "email/kaufabsichtserklaerung-email", model, filledPdf, filename);
 
             // Derive status from signatures
             boolean kaeuferSigned = dto.getKaeuferSignatureBase64() != null;
