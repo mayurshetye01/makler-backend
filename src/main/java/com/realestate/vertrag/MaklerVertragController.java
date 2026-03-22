@@ -1,6 +1,5 @@
 package com.realestate.vertrag;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,16 +31,5 @@ public class MaklerVertragController {
     @GetMapping("/by-property/{propertyId}")
     public List<MaklerVertragDto> getByProperty(@PathVariable Long propertyId) {
         return service.getByProperty(propertyId);
-    }
-
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<String> handleNotFound(EntityNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
-    }
-
-    @ExceptionHandler(IOException.class)
-    public ResponseEntity<String> handleIo(IOException ex) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("PDF-Fehler: " + ex.getMessage());
     }
 }
