@@ -27,7 +27,6 @@ public record MaklerVertragResponse(
         String anschriftdesverbrauchers,
         String eintragung,
         String berufshaftpflichtversicherung,
-        String skribbleDocumentId,
         VertragStatus status,
         Instant createdAt
 ) {
@@ -57,10 +56,8 @@ public record MaklerVertragResponse(
                 v.getAnschriftdesverbrauchers(),
                 v.getEintragung(),
                 v.getBerufshaftpflichtversicherung(),
-                v.getSkribbleDocumentId(),
                 v.getStatus(),
                 v.getCreatedAt()
         );
     }
 }
-

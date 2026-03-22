@@ -14,12 +14,13 @@ CREATE TABLE properties (
     adresseobjekt        VARCHAR(400) NOT NULL,
     telefon1             VARCHAR(400),
     email                VARCHAR(400),
+    anzahl_eigentuemer   INTEGER,
     verwaltung           VARCHAR(400),
     wurdedieimmobilie    VARCHAR(400),
     liegtbereits         VARCHAR(400),
 
     -- Pricing
-    eigentumers          NUMERIC(12, 2),
+    preisvorstellung     NUMERIC(12, 2),
     stellplatz           NUMERIC(12, 2),
     einbaukuche          NUMERIC(12, 2),
 

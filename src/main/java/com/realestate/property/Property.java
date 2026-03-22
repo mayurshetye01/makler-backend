@@ -45,6 +45,9 @@ public class Property {
     /** E-Mail des Eigentümers */
     private String email;
 
+    /** Anzahl Eigentümer */
+    private Integer anzahlEigentuemer;
+
     /** Verwaltung */
     private String verwaltung;
 
@@ -57,7 +60,7 @@ public class Property {
     // ── Pricing ───────────────────────────────────────────────────────────
     /** Preisvorstellung des Eigentümers */
     @Column(precision = 12, scale = 2)
-    private BigDecimal eigentumers;
+    private BigDecimal preisvorstellung;
 
     /** Preis inkl. Stellplatz */
     @Column(precision = 12, scale = 2)
@@ -224,6 +227,9 @@ public class Property {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
+    public Integer getAnzahlEigentuemer() { return anzahlEigentuemer; }
+    public void setAnzahlEigentuemer(Integer anzahlEigentuemer) { this.anzahlEigentuemer = anzahlEigentuemer; }
+
     public String getVerwaltung() { return verwaltung; }
     public void setVerwaltung(String verwaltung) { this.verwaltung = verwaltung; }
 
@@ -233,8 +239,8 @@ public class Property {
     public String getLiegtbereits() { return liegtbereits; }
     public void setLiegtbereits(String l) { this.liegtbereits = l; }
 
-    public BigDecimal getEigentumers() { return eigentumers; }
-    public void setEigentumers(BigDecimal eigentumers) { this.eigentumers = eigentumers; }
+    public BigDecimal getPreisvorstellung() { return preisvorstellung; }
+    public void setPreisvorstellung(BigDecimal preisvorstellung) { this.preisvorstellung = preisvorstellung; }
 
     public BigDecimal getStellplatz() { return stellplatz; }
     public void setStellplatz(BigDecimal stellplatz) { this.stellplatz = stellplatz; }
@@ -263,8 +269,8 @@ public class Property {
     public String getNutzungsart() { return nutzungsart; }
     public void setNutzungsart(String nutzungsart) { this.nutzungsart = nutzungsart; }
 
-    public Double getGrundstueckgrosse() { return grundstuckgrosse; }
-    public void setGrundstueckgrosse(Double grundstuckgrosse) { this.grundstuckgrosse = grundstuckgrosse; }
+    public Double getGrundstuckgrosse() { return grundstuckgrosse; }
+    public void setGrundstuckgrosse(Double grundstuckgrosse) { this.grundstuckgrosse = grundstuckgrosse; }
 
     public String getBezugmoglichab() { return bezugmoglichab; }
     public void setBezugmoglichab(String bezugmoglichab) { this.bezugmoglichab = bezugmoglichab; }
@@ -394,7 +400,4 @@ public class Property {
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
-
-    // Backwards-compat aliases used by onOffice / PDF
-    public BigDecimal getPriceEur() { return eigentumers; }
 }

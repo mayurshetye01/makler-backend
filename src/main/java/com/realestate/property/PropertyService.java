@@ -81,10 +81,11 @@ public class PropertyService {
         property.setAdresseobjekt(request.adresseobjekt());
         property.setTelefon1(request.telefon1());
         property.setEmail(request.email());
+        property.setAnzahlEigentuemer(request.anzahlEigentuemer());
         property.setVerwaltung(request.verwaltung());
         property.setWurdedieimmobilie(request.wurdedieimmobilie());
         property.setLiegtbereits(request.liegtbereits());
-        property.setEigentumers(request.eigentumers());
+        property.setPreisvorstellung(request.preisvorstellung());
         property.setStellplatz(request.stellplatz());
         property.setEinbaukuche(request.einbaukuche());
         property.setObjektart(request.objektart());
@@ -94,7 +95,7 @@ public class PropertyService {
         property.setNutzflache(request.nutzflache());
         property.setDenkmalschutz(request.denkmalschutz());
         property.setNutzungsart(request.nutzungsart());
-        property.setGrundstueckgrosse(request.grundstuckgrosse());
+        property.setGrundstuckgrosse(request.grundstuckgrosse());
         property.setBezugmoglichab(request.bezugmoglichab());
         property.setBauweise(request.bauweise());
         property.setAussenfassade(request.aussenfassade());

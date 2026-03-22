@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public record DocumentRequest(
 
@@ -29,6 +30,6 @@ public record DocumentRequest(
         BigDecimal reservierungsgebuehr,
         String gebuehrInWorten,
         String zahlungsart,          // "Überweisung" or "Barzahlung"
-        String reservierungVon,
-        String reservierungBis
+        LocalDate reservierungVon,
+        LocalDate reservierungBis
 ) {}

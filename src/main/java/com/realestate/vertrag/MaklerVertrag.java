@@ -101,9 +101,7 @@ public class MaklerVertrag {
     /** Berufshaftpflichtversicherung */
     private String berufshaftpflichtversicherung;
 
-    // ── Skribble / workflow ───────────────────────────────────────────────
-    private String skribbleDocumentId;
-
+    // ── Workflow ──────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VertragStatus status = VertragStatus.DRAFT;
@@ -183,8 +181,6 @@ public class MaklerVertrag {
     public String getBerufshaftpflichtversicherung() { return berufshaftpflichtversicherung; }
     public void setBerufshaftpflichtversicherung(String berufshaftpflichtversicherung) { this.berufshaftpflichtversicherung = berufshaftpflichtversicherung; }
 
-    public String getSkribbleDocumentId() { return skribbleDocumentId; }
-    public void setSkribbleDocumentId(String skribbleDocumentId) { this.skribbleDocumentId = skribbleDocumentId; }
 
     public VertragStatus getStatus() { return status; }
     public void setStatus(VertragStatus status) { this.status = status; }

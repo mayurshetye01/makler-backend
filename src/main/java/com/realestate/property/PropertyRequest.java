@@ -22,12 +22,13 @@ public record PropertyRequest(
 
         String telefon1,
         String email,
+        Integer anzahlEigentuemer,
         String verwaltung,
         String wurdedieimmobilie,
         String liegtbereits,
 
-        // ── Pricing ───────────────────────────────────────────────────────
-        BigDecimal eigentumers,
+        // ── Pricing ───────────────────────────────────────────────────────────
+        BigDecimal preisvorstellung,
         BigDecimal stellplatz,
         BigDecimal einbaukuche,
 

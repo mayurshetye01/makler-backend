@@ -2,6 +2,7 @@ package com.realestate.document;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 public record DocumentResponse(
         Long id,
@@ -17,8 +18,8 @@ public record DocumentResponse(
         BigDecimal reservierungsgebuehr,
         String gebuehrInWorten,
         String zahlungsart,
-        String reservierungVon,
-        String reservierungBis,
+        LocalDate reservierungVon,
+        LocalDate reservierungBis,
         SignatureStatus status,
         Instant createdAt
 ) {

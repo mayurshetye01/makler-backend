@@ -22,8 +22,8 @@ CREATE TABLE documents (
     reservierungsgebuehr    NUMERIC(12, 2),
     gebuehr_in_worten       VARCHAR(400),
     zahlungsart             VARCHAR(50),
-    reservierung_von        VARCHAR(50),
-    reservierung_bis        VARCHAR(50),
+    reservierung_von        DATE,
+    reservierung_bis        DATE,
 
     -- Local PDF path
     local_pdf_path          VARCHAR(1000),

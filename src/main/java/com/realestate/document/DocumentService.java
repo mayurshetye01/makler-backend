@@ -87,8 +87,7 @@ public class DocumentService {
         document.setGebuehrInWorten(request.gebuehrInWorten());
         document.setZahlungsart(request.zahlungsart());
         document.setReservierungVon(request.reservierungVon());
-        document.setReservierungBis(request.reservierungBis());
-        document.setLocalPdfPath(outputPath.toAbsolutePath().toString());
+        document.setReservierungBis(request.reservierungBis());        document.setLocalPdfPath(outputPath.toAbsolutePath().toString());
 
         try {
             sendEmail(request.buyerEmail(), request.buyerName(), property.getAdresseobjekt(), filledPdf, filename);
@@ -157,9 +156,9 @@ public class DocumentService {
 
             // ── Reservierungsdauer ────────────────────────────────────────
             // Field at x=70, doctop=431 → Von
-            setField(acroForm, "dhFormfield-6245264732", safe(req.reservierungVon()));
+            setField(acroForm, "dhFormfield-6245264732", req.reservierungVon() != null ? req.reservierungVon().toString() : "");
             // Field at x=307, doctop=431 → Bis
-            setField(acroForm, "dhFormfield-6245264850", safe(req.reservierungBis()));
+            setField(acroForm, "dhFormfield-6245264850", req.reservierungBis() != null ? req.reservierungBis().toString() : "");
 
             // ── Agent signature placeholder ───────────────────────────────
             // The signature field (dhFormfield-6245267042) is for the buyer's

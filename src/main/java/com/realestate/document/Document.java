@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "documents")
@@ -40,8 +41,8 @@ public class Document {
 
     private String gebuehrInWorten;
     private String zahlungsart;
-    private String reservierungVon;
-    private String reservierungBis;
+    private LocalDate reservierungVon;
+    private LocalDate reservierungBis;
 
     private String localPdfPath;
 
@@ -89,11 +90,11 @@ public class Document {
     public String getZahlungsart() { return zahlungsart; }
     public void setZahlungsart(String zahlungsart) { this.zahlungsart = zahlungsart; }
 
-    public String getReservierungVon() { return reservierungVon; }
-    public void setReservierungVon(String reservierungVon) { this.reservierungVon = reservierungVon; }
+    public LocalDate getReservierungVon() { return reservierungVon; }
+    public void setReservierungVon(LocalDate reservierungVon) { this.reservierungVon = reservierungVon; }
 
-    public String getReservierungBis() { return reservierungBis; }
-    public void setReservierungBis(String reservierungBis) { this.reservierungBis = reservierungBis; }
+    public LocalDate getReservierungBis() { return reservierungBis; }
+    public void setReservierungBis(LocalDate reservierungBis) { this.reservierungBis = reservierungBis; }
 
     public String getLocalPdfPath() { return localPdfPath; }
     public void setLocalPdfPath(String localPdfPath) { this.localPdfPath = localPdfPath; }

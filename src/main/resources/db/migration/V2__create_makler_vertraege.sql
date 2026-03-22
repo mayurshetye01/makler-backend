@@ -42,8 +42,7 @@ CREATE TABLE makler_vertraege (
     eintragung                   VARCHAR(400),
     berufshaftpflichtversicherung VARCHAR(400),
 
-    -- Skribble / workflow
-    skribble_document_id         VARCHAR(400),
+    -- Workflow: DRAFT → SENT → SIGNED | DECLINED
     status                       VARCHAR(50) NOT NULL DEFAULT 'DRAFT',
     local_pdf_path               VARCHAR(1000),
 
