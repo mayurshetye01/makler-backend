@@ -29,35 +29,4 @@ public record MaklerVertragResponse(
         String berufshaftpflichtversicherung,
         VertragStatus status,
         Instant createdAt
-) {
-    public static MaklerVertragResponse from(MaklerVertrag v) {
-        return new MaklerVertragResponse(
-                v.getId(),
-                v.getProperty().getId(),
-                v.getProperty().getAdresseobjekt(),
-                v.getVor(),
-                v.getStrasse(),
-                v.getPostleitzahl(),
-                v.getOrt(),
-                v.getLegitimationsdokument(),
-                v.getGeburtsdatum(),
-                v.getStaatsangehorigkeit(),
-                v.getObjektart(),
-                v.getGrandbuch(),
-                v.getHausnummer(),
-                v.getAngestrebter(),
-                v.getVertragslaufzeit(),
-                v.getZusatzliche(),
-                v.getAnmerkungen(),
-                v.getOrtdatum(),
-                v.getEmail(),
-                v.getBestelltam(),
-                v.getNamedesverbrauchers(),
-                v.getAnschriftdesverbrauchers(),
-                v.getEintragung(),
-                v.getBerufshaftpflichtversicherung(),
-                v.getStatus(),
-                v.getCreatedAt()
-        );
-    }
-}
+) {}

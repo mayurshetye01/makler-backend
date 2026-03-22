@@ -34,19 +34,21 @@ public class MaklerVertragService {
 
     private final PropertyRepository propertyRepository;
     private final MaklerVertragRepository vertragRepository;
+    private final MaklerVertragMapper vertragMapper;
     private final JavaMailSender mailSender;
     private final Path outputDir;
 
     @Value("${mail.from:info@traumimmobilien-projekt.de}")
     private String mailFrom;
 
-    public MaklerVertragService(
-            PropertyRepository propertyRepository,
-            MaklerVertragRepository vertragRepository,
-            JavaMailSender mailSender,
-            @Value("${document.output-dir:./documents}") String outputDirStr) {
+    public MaklerVertragService(PropertyRepository propertyRepository,
+                                MaklerVertragRepository vertragRepository,
+                                MaklerVertragMapper vertragMapper,
+                                JavaMailSender mailSender,
+                                @Value("${document.output-dir:./documents}") String outputDirStr) {
         this.propertyRepository = propertyRepository;
         this.vertragRepository  = vertragRepository;
+        this.vertragMapper      = vertragMapper;
         this.mailSender         = mailSender;
         this.outputDir          = Paths.get(outputDirStr);
     }
@@ -71,29 +73,8 @@ public class MaklerVertragService {
         Files.write(outputPath, filledPdf);
         log.info("Maklervertrag PDF saved: {}", outputPath.toAbsolutePath());
 
-        MaklerVertrag vertrag = new MaklerVertrag();
+        MaklerVertrag vertrag = vertragMapper.toEntity(request);
         vertrag.setProperty(property);
-        vertrag.setVor(request.vor());
-        vertrag.setStrasse(request.strasse());
-        vertrag.setPostleitzahl(request.postleitzahl());
-        vertrag.setOrt(request.ort());
-        vertrag.setLegitimationsdokument(request.legitimationsdokument());
-        vertrag.setGeburtsdatum(request.geburtsdatum());
-        vertrag.setStaatsangehorigkeit(request.staatsangehorigkeit());
-        vertrag.setObjektart(request.objektart());
-        vertrag.setGrandbuch(request.grandbuch());
-        vertrag.setHausnummer(request.hausnummer());
-        vertrag.setAngestrebter(request.angestrebter());
-        vertrag.setVertragslaufzeit(request.vertragslaufzeit());
-        vertrag.setZusatzliche(request.zusatzliche());
-        vertrag.setAnmerkungen(request.anmerkungen());
-        vertrag.setOrtdatum(request.ortdatum());
-        vertrag.setEmail(request.email());
-        vertrag.setBestelltam(request.bestelltam());
-        vertrag.setNamedesverbrauchers(request.namedesverbrauchers());
-        vertrag.setAnschriftdesverbrauchers(request.anschriftdesverbrauchers());
-        vertrag.setEintragung(request.eintragung());
-        vertrag.setBerufshaftpflichtversicherung(request.berufshaftpflichtversicherung());
         vertrag.setLocalPdfPath(outputPath.toAbsolutePath().toString());
 
         try {
@@ -107,18 +88,21 @@ public class MaklerVertragService {
 
         vertrag = vertragRepository.save(vertrag);
         log.info("MaklerVertrag id={} persisted with status={}", vertrag.getId(), vertrag.getStatus());
-        return MaklerVertragResponse.from(vertrag);
+        return vertragMapper.toResponse(vertrag);
     }
 
     @Transactional(readOnly = true)
     public List<MaklerVertragResponse> getAll() {
-        return vertragRepository.findAll().stream().map(MaklerVertragResponse::from).toList();
+        return vertragRepository.findAll().stream()
+                .map(vertragMapper::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<MaklerVertragResponse> getByProperty(Long propertyId) {
         return vertragRepository.findByPropertyId(propertyId).stream()
-                .map(MaklerVertragResponse::from).toList();
+                .map(vertragMapper::toResponse)
+                .toList();
     }
 
     // ── PDF filling ───────────────────────────────────────────────────────

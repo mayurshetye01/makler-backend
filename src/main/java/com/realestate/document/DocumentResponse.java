@@ -22,26 +22,4 @@ public record DocumentResponse(
         LocalDate reservierungBis,
         SignatureStatus status,
         Instant createdAt
-) {
-    public static DocumentResponse from(Document d) {
-        return new DocumentResponse(
-                d.getId(),
-                d.getProperty().getId(),
-                d.getProperty().getAdresseobjekt(),   // fix: was getAddress()
-                d.getBuyerName(),
-                d.getBuyerEmail(),
-                d.getBuyerStrasse(),
-                d.getBuyerHausnummer(),
-                d.getBuyerPlz(),
-                d.getBuyerOrt(),
-                d.getKaufpreis(),
-                d.getReservierungsgebuehr(),
-                d.getGebuehrInWorten(),
-                d.getZahlungsart(),
-                d.getReservierungVon(),
-                d.getReservierungBis(),
-                d.getStatus(),
-                d.getCreatedAt()
-        );
-    }
-}
+) {}

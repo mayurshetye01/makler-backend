@@ -37,21 +37,23 @@ public class DocumentService {
 
     private final PropertyRepository propertyRepository;
     private final DocumentRepository documentRepository;
+    private final DocumentMapper documentMapper;
     private final JavaMailSender mailSender;
     private final Path outputDir;
 
     @Value("${mail.from:info@traumimmobilien-projekt.de}")
     private String mailFrom;
 
-    public DocumentService(
-            PropertyRepository propertyRepository,
-            DocumentRepository documentRepository,
-            JavaMailSender mailSender,
-            @Value("${document.output-dir:./documents}") String outputDirStr) {
+    public DocumentService(PropertyRepository propertyRepository,
+                           DocumentRepository documentRepository,
+                           DocumentMapper documentMapper,
+                           JavaMailSender mailSender,
+                           @Value("${document.output-dir:./documents}") String outputDirStr) {
         this.propertyRepository = propertyRepository;
         this.documentRepository = documentRepository;
-        this.mailSender = mailSender;
-        this.outputDir = Paths.get(outputDirStr);
+        this.documentMapper     = documentMapper;
+        this.mailSender         = mailSender;
+        this.outputDir          = Paths.get(outputDirStr);
     }
 
     /**
@@ -74,20 +76,9 @@ public class DocumentService {
         Files.write(outputPath, filledPdf);
         log.info("Filled PDF saved to: {}", outputPath.toAbsolutePath());
 
-        Document document = new Document();
+        Document document = documentMapper.toEntity(request);
         document.setProperty(property);
-        document.setBuyerName(request.buyerName());
-        document.setBuyerEmail(request.buyerEmail());
-        document.setBuyerStrasse(request.buyerStrasse());
-        document.setBuyerHausnummer(request.buyerHausnummer());
-        document.setBuyerPlz(request.buyerPlz());
-        document.setBuyerOrt(request.buyerOrt());
-        document.setKaufpreis(request.kaufpreis());
-        document.setReservierungsgebuehr(request.reservierungsgebuehr());
-        document.setGebuehrInWorten(request.gebuehrInWorten());
-        document.setZahlungsart(request.zahlungsart());
-        document.setReservierungVon(request.reservierungVon());
-        document.setReservierungBis(request.reservierungBis());        document.setLocalPdfPath(outputPath.toAbsolutePath().toString());
+        document.setLocalPdfPath(outputPath.toAbsolutePath().toString());
 
         try {
             sendEmail(request.buyerEmail(), request.buyerName(), property.getAdresseobjekt(), filledPdf, filename);
@@ -99,7 +90,14 @@ public class DocumentService {
         }
 
         document = documentRepository.save(document);
-        return DocumentResponse.from(document);
+        return documentMapper.toResponse(document);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DocumentResponse> getAllDocuments() {
+        return documentRepository.findAll().stream()
+                .map(documentMapper::toResponse)
+                .toList();
     }
 
     // ── PDF generation ────────────────────────────────────────────────────
@@ -221,10 +219,5 @@ public class DocumentService {
 
         helper.addAttachment(filename, () -> new java.io.ByteArrayInputStream(pdfBytes));
         mailSender.send(message);
-    }
-
-    @Transactional(readOnly = true)
-    public List<DocumentResponse> getAllDocuments() {
-        return documentRepository.findAll().stream().map(DocumentResponse::from).toList();
     }
 }

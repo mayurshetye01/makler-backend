@@ -2,6 +2,7 @@ package com.realestate.vertrag;
 
 import com.realestate.property.Property;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
@@ -17,6 +18,11 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "makler_vertraege")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class MaklerVertrag {
 
     @Id
@@ -104,90 +110,11 @@ public class MaklerVertrag {
     // ── Workflow ──────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private VertragStatus status = VertragStatus.DRAFT;
 
     private String localPdfPath;
 
     @CreationTimestamp
     private Instant createdAt;
-
-    // ── Getters & setters ─────────────────────────────────────────────────
-
-    public Long getId() { return id; }
-
-    public Property getProperty() { return property; }
-    public void setProperty(Property property) { this.property = property; }
-
-    public String getVor() { return vor; }
-    public void setVor(String vor) { this.vor = vor; }
-
-    public String getStrasse() { return strasse; }
-    public void setStrasse(String strasse) { this.strasse = strasse; }
-
-    public String getPostleitzahl() { return postleitzahl; }
-    public void setPostleitzahl(String postleitzahl) { this.postleitzahl = postleitzahl; }
-
-    public String getOrt() { return ort; }
-    public void setOrt(String ort) { this.ort = ort; }
-
-    public String getLegitimationsdokument() { return legitimationsdokument; }
-    public void setLegitimationsdokument(String legitimationsdokument) { this.legitimationsdokument = legitimationsdokument; }
-
-    public String getGeburtsdatum() { return geburtsdatum; }
-    public void setGeburtsdatum(String geburtsdatum) { this.geburtsdatum = geburtsdatum; }
-
-    public String getStaatsangehorigkeit() { return staatsangehorigkeit; }
-    public void setStaatsangehorigkeit(String staatsangehorigkeit) { this.staatsangehorigkeit = staatsangehorigkeit; }
-
-    public String getObjektart() { return objektart; }
-    public void setObjektart(String objektart) { this.objektart = objektart; }
-
-    public String getGrandbuch() { return grandbuch; }
-    public void setGrandbuch(String grandbuch) { this.grandbuch = grandbuch; }
-
-    public String getHausnummer() { return hausnummer; }
-    public void setHausnummer(String hausnummer) { this.hausnummer = hausnummer; }
-
-    public String getAngestrebter() { return angestrebter; }
-    public void setAngestrebter(String angestrebter) { this.angestrebter = angestrebter; }
-
-    public String getVertragslaufzeit() { return vertragslaufzeit; }
-    public void setVertragslaufzeit(String vertragslaufzeit) { this.vertragslaufzeit = vertragslaufzeit; }
-
-    public String getZusatzliche() { return zusatzliche; }
-    public void setZusatzliche(String zusatzliche) { this.zusatzliche = zusatzliche; }
-
-    public String getAnmerkungen() { return anmerkungen; }
-    public void setAnmerkungen(String anmerkungen) { this.anmerkungen = anmerkungen; }
-
-    public String getOrtdatum() { return ortdatum; }
-    public void setOrtdatum(String ortdatum) { this.ortdatum = ortdatum; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public String getBestelltam() { return bestelltam; }
-    public void setBestelltam(String bestelltam) { this.bestelltam = bestelltam; }
-
-    public String getNamedesverbrauchers() { return namedesverbrauchers; }
-    public void setNamedesverbrauchers(String namedesverbrauchers) { this.namedesverbrauchers = namedesverbrauchers; }
-
-    public String getAnschriftdesverbrauchers() { return anschriftdesverbrauchers; }
-    public void setAnschriftdesverbrauchers(String anschriftdesverbrauchers) { this.anschriftdesverbrauchers = anschriftdesverbrauchers; }
-
-    public String getEintragung() { return eintragung; }
-    public void setEintragung(String eintragung) { this.eintragung = eintragung; }
-
-    public String getBerufshaftpflichtversicherung() { return berufshaftpflichtversicherung; }
-    public void setBerufshaftpflichtversicherung(String berufshaftpflichtversicherung) { this.berufshaftpflichtversicherung = berufshaftpflichtversicherung; }
-
-
-    public VertragStatus getStatus() { return status; }
-    public void setStatus(VertragStatus status) { this.status = status; }
-
-    public String getLocalPdfPath() { return localPdfPath; }
-    public void setLocalPdfPath(String localPdfPath) { this.localPdfPath = localPdfPath; }
-
-    public Instant getCreatedAt() { return createdAt; }
 }
-
