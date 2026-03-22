@@ -7,6 +7,9 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -21,6 +24,10 @@ import java.util.Map;
 public class PdfTemplateService {
 
     private static final String KAUFABSICHTSERKLAERUNG_TEMPLATE = "templates/kaufabsichtserklaerung-template.pdf";
+    private static final DateTimeFormatter dtf = DateTimeFormatter
+            .ofPattern("dd. MMMM yyyy, HH:mm 'Uhr'")
+            .withLocale(Locale.GERMAN)
+            .withZone(ZoneId.of("Europe/Berlin"));
 
     private final PdfFormFiller pdfFormFiller;
 
@@ -41,22 +48,24 @@ public class PdfTemplateService {
                 + (dto.getBuyerHausnummer() != null ? " " + dto.getBuyerHausnummer() : "");
 
         Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("immobilie_adresse", property.getAdresseobjekt());
-        //fields.put("immobilie_plz", property.getPlz());
-        //fields.put("immobilie_ort", property.getOrt());
-        fields.put("immobilie_kaufpreis", formatPrice(dto.getKaufpreis()));
+        fields.put("immobilie-adresse", property.getAdresseobjekt());
+        //fields.put("immobilie-plz", property.getPlz());
+        //fields.put("immobilie-ort", property.getOrt());
+        fields.put("immobilie-kaufpreis", formatPrice(dto.getKaufpreis()));
 
-        fields.put("kaufinteressent_name", dto.getBuyerName());
-        fields.put("kaufinteressent_adresse", buyerAddressLine);
-        fields.put("kaufinteressent_plz", dto.getBuyerPlz());
-        fields.put("kaufinteressent_ort", dto.getBuyerOrt());
+        fields.put("kaufinteressent-name", dto.getBuyerName());
+        fields.put("kaufinteressent-adresse", buyerAddressLine);
+        fields.put("kaufinteressent-plz", dto.getBuyerPlz());
+        fields.put("kaufinteressent-ort", dto.getBuyerOrt());
 
         fields.put("reservierungsgebuehr", formatPrice(dto.getReservierungsgebuehr()));
-        fields.put("gebuehr_in_worten", safe(dto.getGebuehrInWorten()));
-        fields.put("checkbox_uberweisung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Off"     : "Yes_syos");
-        fields.put("checkbox_barzahlung",  "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Yes_syos" : "Off");
-        fields.put("von_datum", dto.getReservierungVon() != null ? dto.getReservierungVon().toString() : "");
-        fields.put("bis_datum", dto.getReservierungBis() != null ? dto.getReservierungBis().toString() : "");
+        fields.put("gebuehr-in-worten", safe(dto.getGebuehrInWorten()));
+        fields.put("checkbox-uberweisung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Off"     : "Yes_syos");
+        fields.put("checkbox-barzahlung",  "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Yes_syos" : "Off");
+        fields.put("von-datum", dto.getReservierungVon() != null ? dto.getReservierungVon().toString() : "");
+        fields.put("bis-datum", dto.getReservierungBis() != null ? dto.getReservierungBis().toString() : "");
+
+        fields.put("unterschrift-makler-datum", dtf.format(Instant.now()));
 
         return pdfFormFiller.fill(KAUFABSICHTSERKLAERUNG_TEMPLATE, fields);
     }
