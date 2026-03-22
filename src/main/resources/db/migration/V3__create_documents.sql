@@ -25,11 +25,12 @@ CREATE TABLE documents (
     reservierung_von        DATE,
     reservierung_bis        DATE,
 
-    -- Local PDF path
-    local_pdf_path          VARCHAR(1000),
 
-    -- Status: SENT or FAILED
-    status                  VARCHAR(50)  NOT NULL DEFAULT 'SENT',
+    -- Generated PDF bytes (stored in DB, no filesystem)
+    pdf_data                BYTEA,
+
+    -- Status: PENDING | MAKLER_SIGNED | FULLY_SIGNED | FAILED
+    status                  VARCHAR(50)  NOT NULL DEFAULT 'PENDING',
 
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

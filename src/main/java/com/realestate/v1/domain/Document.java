@@ -1,6 +1,6 @@
 package com.realestate.v1.domain;
 
-import com.realestate.v1.enums.SignatureStatus;
+import com.realestate.v1.enums.DocumentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -51,12 +51,16 @@ public class Document {
     private LocalDate reservierungVon;
     private LocalDate reservierungBis;
 
-    private String localPdfPath;
 
+    // ── Generated PDF ──────────────────────────────────────────────────────
+    @Column(columnDefinition = "BYTEA")
+    private byte[] pdfData;
+
+    // ── Status ─────────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
-    private SignatureStatus status = SignatureStatus.SENT;
+    private DocumentStatus status = DocumentStatus.PENDING;
 
     @CreationTimestamp
     private Instant createdAt;

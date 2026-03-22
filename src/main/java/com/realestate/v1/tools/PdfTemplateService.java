@@ -10,6 +10,7 @@ import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -70,7 +71,15 @@ public class PdfTemplateService {
 
         fields.put("unterschrift-makler-datum", dtf.format(Instant.now()));
 
-        return pdfFormFiller.fill(KAUFABSICHTSERKLAERUNG_TEMPLATE, fields);
+        Map<String, byte[]> signatures = new LinkedHashMap<>();
+        if (dto.getMaklerSignatureBase64() != null) {
+            signatures.put("unterschrift-makler", decodeBase64(dto.getMaklerSignatureBase64()));
+        }
+        if (dto.getKaeuferSignatureBase64() != null) {
+            signatures.put("unterschrift-kaufinteressent", decodeBase64(dto.getKaeuferSignatureBase64()));
+        }
+
+        return pdfFormFiller.fill(KAUFABSICHTSERKLAERUNG_TEMPLATE, fields, signatures);
     }
 
     // ── Shared helpers ────────────────────────────────────────────────────────
@@ -83,6 +92,12 @@ public class PdfTemplateService {
         if (price == null) return "";
         return NumberFormat.getCurrencyInstance(Locale.GERMANY).format(price)
                 .replace('\u00A0', ' ').replace('\u202F', ' ');
+    }
+
+    private byte[] decodeBase64(String base64) {
+        // Strip the data URI prefix if present (e.g. "data:image/png;base64,...")
+        String data = base64.contains(",") ? base64.split(",", 2)[1] : base64;
+        return Base64.getDecoder().decode(data);
     }
 }
 

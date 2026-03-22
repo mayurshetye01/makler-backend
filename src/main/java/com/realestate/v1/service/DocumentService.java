@@ -3,7 +3,7 @@ package com.realestate.v1.service;
 import com.realestate.v1.domain.Document;
 import com.realestate.v1.domain.Property;
 import com.realestate.v1.dto.DocumentDto;
-import com.realestate.v1.enums.SignatureStatus;
+import com.realestate.v1.enums.DocumentStatus;
 import com.realestate.v1.mapper.DocumentMapper;
 import com.realestate.v1.repository.DocumentRepository;
 import com.realestate.v1.repository.PropertyRepository;
@@ -12,16 +12,11 @@ import com.realestate.v1.tools.PdfTemplateService;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -34,20 +29,17 @@ public class DocumentService {
     private final DocumentMapper documentMapper;
     private final PdfTemplateService pdfTemplateService;
     private final EmailSender emailSender;
-    private final Path outputDir;
 
     public DocumentService(PropertyRepository propertyRepository,
                            DocumentRepository documentRepository,
                            DocumentMapper documentMapper,
                            PdfTemplateService pdfTemplateService,
-                           EmailSender emailSender,
-                           @Value("${document.output-dir:./documents}") String outputDirStr) {
+                           EmailSender emailSender) {
         this.propertyRepository = propertyRepository;
         this.documentRepository = documentRepository;
         this.documentMapper     = documentMapper;
         this.pdfTemplateService = pdfTemplateService;
         this.emailSender        = emailSender;
-        this.outputDir          = Paths.get(outputDirStr);
     }
 
     public DocumentDto sendDocument(DocumentDto dto) throws IOException {
@@ -56,15 +48,12 @@ public class DocumentService {
 
         byte[] filledPdf = pdfTemplateService.fillKaufabsichtserklaerungTemplate(property, dto);
 
-        Files.createDirectories(outputDir);
-        String filename = "kaufabsichtserklaerung-" + UUID.randomUUID() + ".pdf";
-        Path outputPath = outputDir.resolve(filename);
-        Files.write(outputPath, filledPdf);
-
         Document document = documentMapper.toEntity(dto);
         document.setProperty(property);
-        document.setLocalPdfPath(outputPath.toAbsolutePath().toString());
+        document.setPdfData(filledPdf);
 
+
+        String filename = "kaufabsichtserklaerung-" + property.getAdresseobjekt().replaceAll("\\s+", "-") + ".pdf";
         try {
             String subject = "Kaufabsichtserklärung – " + property.getAdresseobjekt();
             String body    = "Sehr geehrte/r " + dto.getBuyerName() + ",\n\nanbei erhalten Sie die Kaufabsichtserklärung für das Objekt:\n"
@@ -72,11 +61,14 @@ public class DocumentService {
                            + "\n\nBitte drucken Sie das Dokument aus, unterschreiben Sie es und senden Sie es an uns zurück."
                            + "\n\nMit freundlichen Grüßen\nTraum Immobilien Projekt\ninfo@traumimmobilien-projekt.de";
             emailSender.sendWithAttachment(dto.getBuyerEmail(), subject, body, filledPdf, filename);
-            document.setStatus(SignatureStatus.SENT);
+
+            // Derive status from signatures
+            boolean kaeuferSigned = dto.getKaeuferSignatureBase64() != null;
+            document.setStatus(kaeuferSigned ? DocumentStatus.FULLY_SIGNED : DocumentStatus.MAKLER_SIGNED);
             log.info("Email sent to {}", dto.getBuyerEmail());
         } catch (Exception e) {
             log.error("Email sending failed: {}", e.getMessage(), e);
-            document.setStatus(SignatureStatus.FAILED);
+            document.setStatus(DocumentStatus.FAILED);
         }
 
         document = documentRepository.save(document);
@@ -86,5 +78,15 @@ public class DocumentService {
     @Transactional(readOnly = true)
     public List<DocumentDto> getAllDocuments() {
         return documentRepository.findAll().stream().map(documentMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] getPdfData(Long id) {
+        Document document = documentRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Dokument nicht gefunden: " + id));
+        if (document.getPdfData() == null) {
+            throw new EntityNotFoundException("Kein PDF für Dokument: " + id);
+        }
+        return document.getPdfData();
     }
 }

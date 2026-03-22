@@ -2,7 +2,10 @@ package com.realestate.v1.controller;
 
 import com.realestate.v1.dto.DocumentDto;
 import com.realestate.v1.service.DocumentService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -29,5 +32,16 @@ public class DocumentController {
     @GetMapping
     public List<DocumentDto> getAll() {
         return documentService.getAllDocuments();
+    }
+
+    /** Get the stored PDF bytes as inline application/pdf. */
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> getPdf(@PathVariable Long id) {
+        byte[] pdf = documentService.getPdfData(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"kaufabsichtserklaerung-" + id + ".pdf\"")
+                .body(pdf);
     }
 }

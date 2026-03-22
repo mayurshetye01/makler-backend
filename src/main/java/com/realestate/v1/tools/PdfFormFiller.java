@@ -2,6 +2,11 @@ package com.realestate.v1.tools;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget;
 import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm;
 import org.apache.pdfbox.pdmodel.interactive.form.PDField;
 import org.slf4j.Logger;
@@ -11,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -19,17 +25,15 @@ public class PdfFormFiller {
     private static final Logger log = LoggerFactory.getLogger(PdfFormFiller.class);
 
     /**
-     * Loads a PDF AcroForm template from the classpath, sets each field
-     * according to the provided map, flattens the form and returns the
-     * resulting PDF as a byte array.
+     * Loads a PDF AcroForm template from the classpath, sets text fields,
+     * stamps signature images, flattens and returns the PDF bytes.
      *
      * @param templatePath classpath-relative path to the PDF template
-     * @param fields       map of PDF field name → value to set
+     * @param fields       map of PDF field name → text value
+     * @param signatures   map of PDF field name → raw PNG bytes (may be null/empty)
      * @return filled and flattened PDF bytes
-     * @throws IOException              if the template cannot be read or the PDF cannot be written
-     * @throws IllegalStateException    if the template contains no AcroForm
      */
-    public byte[] fill(String templatePath, Map<String, String> fields) throws IOException {
+    public byte[] fill(String templatePath, Map<String, String> fields, Map<String, byte[]> signatures) throws IOException {
         try (PDDocument pdf = Loader.loadPDF(new ClassPathResource(templatePath).getContentAsByteArray());
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
@@ -38,8 +42,18 @@ public class PdfFormFiller {
                 throw new IllegalStateException("PDF template has no AcroForm fields: " + templatePath);
             }
 
+            // Set text fields
             for (Map.Entry<String, String> entry : fields.entrySet()) {
                 setField(acroForm, entry.getKey(), entry.getValue());
+            }
+
+            // Stamp signature images onto the field widget bounding boxes
+            if (signatures != null) {
+                for (Map.Entry<String, byte[]> entry : signatures.entrySet()) {
+                    if (entry.getValue() != null && entry.getValue().length > 0) {
+                        stampSignature(pdf, acroForm, entry.getKey(), entry.getValue());
+                    }
+                }
             }
 
             acroForm.flatten();
@@ -60,5 +74,37 @@ public class PdfFormFiller {
             log.warn("Field not found in PDF template: '{}'", name);
         }
     }
-}
 
+    private void stampSignature(PDDocument pdf, PDAcroForm acroForm, String fieldName, byte[] pngBytes) {
+        PDField field = acroForm.getField(fieldName);
+        if (field == null) {
+            log.warn("Signature field not found: '{}'", fieldName);
+            return;
+        }
+        List<PDAnnotationWidget> widgets = field.getWidgets();
+        if (widgets == null || widgets.isEmpty()) {
+            log.warn("No widgets for signature field: '{}'", fieldName);
+            return;
+        }
+        try {
+            PDRectangle rect = widgets.get(0).getRectangle();
+            PDPage page = widgets.get(0).getPage();
+            if (page == null) {
+                // Fallback: search all pages
+                for (PDPage p : pdf.getPages()) {
+                    if (p.getAnnotations().contains(widgets.get(0))) { page = p; break; }
+                }
+            }
+            if (page == null) { log.warn("Could not find page for signature field: '{}'", fieldName); return; }
+
+            PDImageXObject image = PDImageXObject.createFromByteArray(pdf, pngBytes, fieldName);
+            try (PDPageContentStream cs = new PDPageContentStream(
+                    pdf, page, PDPageContentStream.AppendMode.APPEND, true, true)) {
+                cs.drawImage(image, rect.getLowerLeftX(), rect.getLowerLeftY(),
+                        rect.getWidth(), rect.getHeight());
+            }
+        } catch (IOException e) {
+            log.warn("Could not stamp signature for field '{}': {}", fieldName, e.getMessage());
+        }
+    }
+}

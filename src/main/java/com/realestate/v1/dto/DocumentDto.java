@@ -37,5 +37,8 @@ public class DocumentDto {
     private String zahlungsart;
     private LocalDate reservierungVon;
     private LocalDate reservierungBis;
-}
 
+    // ── Signatures (base64 PNG, inbound only) ─────────────────────────────
+    private String maklerSignatureBase64;
+    private String kaeuferSignatureBase64;
+}
