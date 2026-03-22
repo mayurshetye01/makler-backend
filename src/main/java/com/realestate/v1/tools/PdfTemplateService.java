@@ -48,12 +48,13 @@ public class PdfTemplateService {
 
         fields.put("kaufinteressent_name", dto.getBuyerName());
         fields.put("kaufinteressent_adresse", buyerAddressLine);
+        fields.put("kaufinteressent_plz", dto.getBuyerPlz());
         fields.put("kaufinteressent_ort", dto.getBuyerOrt());
 
         fields.put("reservierungsgebuehr", formatPrice(dto.getReservierungsgebuehr()));
         fields.put("gebuehr_in_worten", safe(dto.getGebuehrInWorten()));
-        fields.put("checkbox_uberweisung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Off" : "on");
-        fields.put("checkbox_barzahlung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "on"  : "Off");
+        fields.put("checkbox_uberweisung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Off"     : "Yes_syos");
+        fields.put("checkbox_barzahlung",  "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Yes_syos" : "Off");
         fields.put("von_datum", dto.getReservierungVon() != null ? dto.getReservierungVon().toString() : "");
         fields.put("bis_datum", dto.getReservierungBis() != null ? dto.getReservierungBis().toString() : "");
 
