@@ -20,8 +20,7 @@ import java.util.Map;
 @Component
 public class PdfTemplateService {
 
-    private static final String KAUFABSICHTSERKLAERUNG_TEMPLATE =
-            "templates/kaufabsichtserklaerung-template.pdf";
+    private static final String KAUFABSICHTSERKLAERUNG_TEMPLATE = "templates/kaufabsichtserklaerung-template.pdf";
 
     private final PdfFormFiller pdfFormFiller;
 
@@ -40,21 +39,23 @@ public class PdfTemplateService {
     public byte[] fillKaufabsichtserklaerungTemplate(Property property, DocumentDto dto) throws IOException {
         String buyerAddressLine = safe(dto.getBuyerStrasse())
                 + (dto.getBuyerHausnummer() != null ? " " + dto.getBuyerHausnummer() : "");
-        String buyerCityLine = safe(dto.getBuyerPlz())
-                + (dto.getBuyerOrt() != null ? " " + dto.getBuyerOrt() : "");
 
         Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("dhFormfield-6245261982", property.getAdresseobjekt());
-        fields.put("dhFormfield-6245261969", formatPrice(dto.getKaufpreis()));
-        fields.put("dhFormfield-6245263417", buyerAddressLine.trim());
-        fields.put("dhFormfield-6245263559", buyerCityLine.trim());
-        fields.put("dhFormfield-6245268506", dto.getBuyerName());
-        fields.put("dhFormfield-6245263608", formatPrice(dto.getReservierungsgebuehr()));
-        fields.put("dhFormfield-6245263919", safe(dto.getGebuehrInWorten()));
-        fields.put("dhFormfield-6245270108", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Off" : "on");
-        fields.put("dhFormfield-6245270292", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "on"  : "Off");
-        fields.put("dhFormfield-6245264732", dto.getReservierungVon() != null ? dto.getReservierungVon().toString() : "");
-        fields.put("dhFormfield-6245264850", dto.getReservierungBis() != null ? dto.getReservierungBis().toString() : "");
+        fields.put("immobilie_adresse", property.getAdresseobjekt());
+        //fields.put("immobilie_plz", property.getPlz());
+        //fields.put("immobilie_ort", property.getOrt());
+        fields.put("immobilie_kaufpreis", formatPrice(dto.getKaufpreis()));
+
+        fields.put("kaufinteressent_name", dto.getBuyerName());
+        fields.put("kaufinteressent_adresse", buyerAddressLine);
+        fields.put("kaufinteressent_ort", dto.getBuyerOrt());
+
+        fields.put("reservierungsgebuehr", formatPrice(dto.getReservierungsgebuehr()));
+        fields.put("gebuehr_in_worten", safe(dto.getGebuehrInWorten()));
+        fields.put("checkbox_uberweisung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "Off" : "on");
+        fields.put("checkbox_barzahlung", "Barzahlung".equalsIgnoreCase(dto.getZahlungsart()) ? "on"  : "Off");
+        fields.put("von_datum", dto.getReservierungVon() != null ? dto.getReservierungVon().toString() : "");
+        fields.put("bis_datum", dto.getReservierungBis() != null ? dto.getReservierungBis().toString() : "");
 
         return pdfFormFiller.fill(KAUFABSICHTSERKLAERUNG_TEMPLATE, fields);
     }
