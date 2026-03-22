@@ -18,7 +18,7 @@ public class MaklerVertragController {
         this.service = service;
     }
 
-    /** Send a Maklervertrag to the seller for e-signature via Skribble. */
+    /** Send a Maklervertrag to the seller for signature. */
     @PostMapping("/send")
     @ResponseStatus(HttpStatus.CREATED)
     public MaklerVertragDto send(@RequestBody MaklerVertragDto dto) throws IOException {
