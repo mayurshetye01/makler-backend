@@ -56,16 +56,16 @@ public class DocumentService {
 
         String filename = "kaufabsichtserklaerung-" + property.getAdresseobjekt().replaceAll("\\s+", "-") + ".pdf";
         try {
+            boolean kaeuferSigned = dto.getKaeuferSignatureBase64() != null;
             String subject = "Kaufabsichtserklärung – " + property.getAdresseobjekt();
             Map<String, Object> model = Map.of(
                     "buyerName",       dto.getBuyerName(),
-                    "propertyAddress", property.getAdresseobjekt()
+                    "propertyAddress", property.getAdresseobjekt(),
+                    "fullySigned",     kaeuferSigned
             );
             emailSender.sendWithAttachment(dto.getBuyerEmail(), subject,
                     "email/kaufabsichtserklaerung-email", model, filledPdf, filename);
 
-            // Derive status from signatures
-            boolean kaeuferSigned = dto.getKaeuferSignatureBase64() != null;
             document.setStatus(kaeuferSigned ? DocumentStatus.FULLY_SIGNED : DocumentStatus.MAKLER_SIGNED);
             log.info("Email sent to {}", dto.getBuyerEmail());
         } catch (Exception e) {
