@@ -2,7 +2,10 @@ package com.realestate.v1.controller;
 
 import com.realestate.v1.dto.MaklerVertragDto;
 import com.realestate.v1.service.MaklerVertragService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -33,5 +36,14 @@ public class MaklerVertragController {
     @GetMapping("/by-property/{propertyId}")
     public List<MaklerVertragDto> getByProperty(@PathVariable Long propertyId) {
         return service.getByProperty(propertyId);
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> getPdf(@PathVariable Long id) {
+        byte[] pdf = service.getPdfData(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"maklervertrag-" + id + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 }

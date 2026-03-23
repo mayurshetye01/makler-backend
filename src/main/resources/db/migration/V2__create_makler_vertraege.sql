@@ -44,7 +44,7 @@ CREATE TABLE makler_vertraege (
 
     -- Workflow: DRAFT → SENT → SIGNED | DECLINED
     status                       VARCHAR(50) NOT NULL DEFAULT 'DRAFT',
-    local_pdf_path               VARCHAR(1000),
+    pdf_data                     BYTEA,
 
     created_at                   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

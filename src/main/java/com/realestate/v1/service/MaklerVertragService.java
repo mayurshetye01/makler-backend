@@ -15,19 +15,14 @@ import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm;
 import org.apache.pdfbox.pdmodel.interactive.form.PDField;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -40,28 +35,23 @@ public class MaklerVertragService {
     private final MaklerVertragRepository vertragRepository;
     private final MaklerVertragMapper vertragMapper;
     private final EmailSender emailSender;
-    private final Path outputDir;
 
-    @Value("${mail.from:info@traumimmobilien-projekt.de}")
-    private String mailFrom;
 
     public MaklerVertragService(PropertyRepository propertyRepository,
                                 MaklerVertragRepository vertragRepository,
                                 MaklerVertragMapper vertragMapper,
-                                EmailSender emailSender,
-                                @Value("${document.output-dir:./documents}") String outputDirStr) {
+                                EmailSender emailSender) {
         this.propertyRepository = propertyRepository;
         this.vertragRepository  = vertragRepository;
         this.vertragMapper      = vertragMapper;
         this.emailSender        = emailSender;
-        this.outputDir          = Paths.get(outputDirStr);
     }
 
     /**
      * Workflow:
      * 1. Load property from DB
      * 2. Fill the Maklervertrag PDF template
-     * 3. Save filled PDF locally
+     * 3. Store filled PDF as blob in DB
      * 4. Send PDF as email attachment to the seller (Auftraggeber)
      * 5. Persist MaklerVertrag entity with status SENT
      */
@@ -70,16 +60,11 @@ public class MaklerVertragService {
                 .orElseThrow(() -> new EntityNotFoundException("Immobilie nicht gefunden: " + dto.getPropertyId()));
 
         byte[] filledPdf = fillTemplate(dto, property);
-
-        Files.createDirectories(outputDir);
-        String filename = "maklervertrag-" + UUID.randomUUID() + ".pdf";
-        Path outputPath = outputDir.resolve(filename);
-        Files.write(outputPath, filledPdf);
-        log.info("Maklervertrag PDF saved: {}", outputPath.toAbsolutePath());
+        String filename = "maklervertrag-" + property.getAdresseobjekt().replaceAll("\\s+", "-") + ".pdf";
 
         MaklerVertrag vertrag = vertragMapper.toEntity(dto);
         vertrag.setProperty(property);
-        vertrag.setLocalPdfPath(outputPath.toAbsolutePath().toString());
+        vertrag.setPdfData(filledPdf);
 
         try {
             String subject = "Maklervertrag – " + property.getAdresseobjekt();
@@ -112,6 +97,16 @@ public class MaklerVertragService {
     public List<MaklerVertragDto> getByProperty(Long propertyId) {
         return vertragRepository.findByPropertyId(propertyId).stream()
                 .map(vertragMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] getPdfData(Long id) {
+        MaklerVertrag vertrag = vertragRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Vertrag nicht gefunden: " + id));
+        if (vertrag.getPdfData() == null) {
+            throw new EntityNotFoundException("Kein PDF für Vertrag: " + id);
+        }
+        return vertrag.getPdfData();
     }
 
     // ── PDF filling ───────────────────────────────────────────────────────

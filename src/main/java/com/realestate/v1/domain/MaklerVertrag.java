@@ -113,7 +113,9 @@ public class MaklerVertrag {
     @Builder.Default
     private VertragStatus status = VertragStatus.DRAFT;
 
-    private String localPdfPath;
+    @Lob
+    @Column(name = "pdf_data")
+    private byte[] pdfData;
 
     @CreationTimestamp
     private Instant createdAt;
