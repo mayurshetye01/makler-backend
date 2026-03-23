@@ -12,6 +12,25 @@
 - Both `makler-backend` and `makler-frontend` repos pushed to GitHub
 - A **Resend** account for email sending — sign up at resend.com with GitHub (no phone, no card)
   - After signup → left sidebar → **API Keys** → **Create API Key** → give it any name → click **Add** → **copy the key immediately** (it is only shown once)
+- **Resend domain verification** — required to send emails to real recipients (see Part 0 below)
+
+---
+
+## Part 0 — Resend Domain Verification ~10 min
+
+> Without this, Resend only allows sending to your own account email address. Do this before deploying.
+
+1. Go to **resend.com** → left sidebar → **Domains** → **Add Domain**
+2. Enter `traumimmobilien-projekt.de` → click **Add**
+3. Resend gives you **3 DNS records** to add:
+   - 1 × TXT record (domain ownership proof)
+   - 2 × TXT records (DKIM signing keys)
+4. Log in to your domain registrar (GoDaddy, Namecheap, Cloudflare, etc.) → DNS settings → add all 3 records
+5. Back in Resend → click **Verify DNS Records** — status turns green (usually within minutes, up to 48h depending on DNS TTL)
+
+Once verified, you can send from `info@traumimmobilien-projekt.de` to any recipient.
+
+> **While waiting for DNS:** you can still test by sending to your Resend account email — Resend allows that without domain verification.
 
 ---
 
@@ -92,7 +111,7 @@ Once the service is created, go to **Environment** tab and add these:
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `none` | Let Flyway manage schema |
 | `CORS_ALLOWED_ORIGINS` | `https://makler-frontend.onrender.com` | **Update in Part 4** after frontend is live |
 | `RESEND_API_KEY` | `re_xxxxxxxxxxxx` | From resend.com → API Keys |
-| `MAIL_FROM` | `onboarding@resend.dev` | For testing. Once domain verified in Resend, use `info@traumimmobilien-projekt.de` |
+| `MAIL_FROM` | `Traum Immobilien <info@traumimmobilien-projekt.de>` | Use after domain is verified in Resend. Before verification, use `onboarding@resend.dev` (sends to your own email only) |
 
 > After adding all env vars, click **Save Changes** — Render triggers a redeploy automatically.
 
