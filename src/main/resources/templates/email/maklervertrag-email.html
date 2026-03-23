@@ -120,7 +120,7 @@
 
     <!-- Body -->
     <div class="body">
-        <p class="greeting">Sehr geehrte/r <span th:text="${name}">Auftraggeber</span>,</p>
+        <p class="greeting">Sehr geehrte/r <span th:text="${verkaeuferNameFirma}">Auftraggeber</span>,</p>
 
         <p class="text">
             anbei erhalten Sie den <strong>Maklervertrag</strong> für das folgende Objekt:
@@ -133,18 +133,22 @@
 
         <div class="info-row">
             <div class="info-item">
-                <div class="label">Vertragslaufzeit</div>
-                <div class="value" th:text="${vertragslaufzeit != null ? vertragslaufzeit : '–'}">–</div>
+                <div class="label">Vertragslaufzeit bis</div>
+                <div class="value" th:text="${vertragEnde != null ? vertragEnde : '–'}">–</div>
             </div>
             <div class="info-item">
                 <div class="label">Angestrebter Verkaufspreis</div>
-                <div class="value" th:text="${angestrebter != null ? angestrebter : '–'}">–</div>
+                <div class="value" th:text="${objektVerkaufspreis != null ? objektVerkaufspreis : '–'}">–</div>
             </div>
         </div>
 
-        <div class="action-note">
-            Bitte drucken Sie das beigefügte Dokument aus, unterschreiben Sie es und senden Sie es
-            unterschrieben an uns zurück.
+        <div class="action-note" th:if="${fullySigned}">
+            Das Dokument wurde mit den erforderlichen Unterschriften versehen und ist beigefügt.
+        </div>
+        <div class="action-note" th:unless="${fullySigned}">
+            Der Makler hat das Dokument bereits unterschrieben. Bitte
+            <strong>unterschreiben Sie das beigefügte Dokument</strong> und senden Sie es
+            anschließend an uns zurück.
         </div>
 
         <p class="text">

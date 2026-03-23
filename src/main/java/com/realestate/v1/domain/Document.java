@@ -59,8 +59,7 @@ public class Document {
     // ── Status ─────────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    @Builder.Default
-    private DocumentStatus status = DocumentStatus.PENDING;
+    private DocumentStatus status;
 
     @CreationTimestamp
     private Instant createdAt;

@@ -29,8 +29,8 @@ CREATE TABLE documents (
     -- Generated PDF bytes (stored in DB, no filesystem)
     pdf_data                BYTEA,
 
-    -- Status: PENDING | MAKLER_SIGNED | FULLY_SIGNED | FAILED
-    status                  VARCHAR(50)  NOT NULL DEFAULT 'PENDING',
+    -- Status: SENT_MAKLER_SIGNED | SENT_FULLY_SIGNED | EMAIL_FAILED (always set explicitly by service)
+    status                  VARCHAR(50)  NOT NULL,
 
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

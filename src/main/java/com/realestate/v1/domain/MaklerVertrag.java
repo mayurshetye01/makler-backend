@@ -29,92 +29,87 @@ public class MaklerVertrag {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "property_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "property_id", nullable = true)
     private Property property;
 
-    // ── Auftraggeber (seller / client) ────────────────────────────────────
+    // ── Verkäufer (Auftraggeber) ──────────────────────────────────────────
     /** Vor/Zuname bzw. Firma des/der Auftraggeber/s */
     @Column(columnDefinition = "TEXT")
-    private String vor;
+    private String verkaeuferNameFirma;
 
     /** Straße, Hausnummer */
-    private String strasse;
+    private String verkaeuferStrasse;
 
     /** Postleitzahl */
-    private String postleitzahl;
+    private String verkaeuferPlz;
 
     /** Ort */
-    private String ort;
+    private String verkaeuferOrt;
 
-    /** Legitimationsdokument, Behörde, Ausweis Nr. */
-    private String legitimationsdokument;
-
-    /** Geburtsdatum / -ort */
-    private String geburtsdatum;
-
-    /** Staatsangehörigkeit */
-    private String staatsangehorigkeit;
-
-    // ── Property details in contract ──────────────────────────────────────
-    /** Objektart */
-    private String objektart;
-
-    /** Grundbuch, Band, Blatt/Flur Nr. */
-    private String grandbuch;
-
-    /** Postleitzahl, Straße, Hausnummer (object address as single field) */
-    private String hausnummer;
-
-    // ── Commercial terms ──────────────────────────────────────────────────
-    /** Angestrebter Verkaufspreis */
-    private String angestrebter;
-
-    /** Vertragslaufzeit bis */
-    private String vertragslaufzeit;
-
-    // ── Additional clauses ────────────────────────────────────────────────
-    /** Zusätzliche Vereinbarungen (handschriftlich) */
-    @Column(columnDefinition = "TEXT")
-    private String zusatzliche;
-
-    /** Anmerkungen (handschriftlich) */
-    @Column(columnDefinition = "TEXT")
-    private String anmerkungen;
-
-    // ── Signature metadata ────────────────────────────────────────────────
-    /** Ort, Datum (first signature block) */
-    private String ortdatum;
+    /** Telefon */
+    private String verkaeuferTelefon;
 
     /** Email Adresse des Verkäufers */
-    private String email;
+    private String verkaeuferEmail;
 
-    // ── Consumer information (§ 312 BGB) ─────────────────────────────────
-    /** Bestellt am */
-    private String bestelltam;
+    /** Geburtsdatum / -ort */
+    private String verkaeuferGeburtsdatum;
 
-    /** Name des Verbrauchers */
-    private String namedesverbrauchers;
+    // ── Legitimation ──────────────────────────────────────────────────────
+    /** Personalausweis vorhanden? */
+    private Boolean legitdokPersonalausweis;
 
-    /** Anschrift des Verbrauchers */
+    /** Reisepass vorhanden? */
+    private Boolean legitdokReisepass;
+
+    /** Ausweisnummer */
+    private String verkaeuferAusweisnummer;
+
+    // ── Objekt details in contract ────────────────────────────────────────
+    /** Objektart */
+    private String objektArt;
+
+    /** Grundbuch, Band, Blatt/Flur Nr. */
+    private String objektGrundbuchFlurstuck;
+
+    /** Postleitzahl, Straße, Hausnummer (object address as single field) */
+    private String objektAdresse;
+
+    /** Angestrebter Verkaufspreis */
+    private String objektVerkaufspreis;
+
+    // ── Vertrag ───────────────────────────────────────────────────────────
+    /** Alleinauftrag? */
+    private Boolean vertragsartAlleinauftrag;
+
+    /** Vertragsbeginn */
+    private String vertragBeginn;
+
+    /** Vertragsende */
+    private String vertragEnde;
+
+    // ── Widerruf ──────────────────────────────────────────────────────────
+    /** Bestätigung des Widerrufs */
+    private Boolean widerrufBestaetigung;
+
+    /** Widerruf mit sofortiger Wirkung */
+    private Boolean widerrufSofortbeginn;
+
+    // ── Sonstiges ─────────────────────────────────────────────────────────
+    /** Zusätzliche Vereinbarungen (handschriftlich) */
     @Column(columnDefinition = "TEXT")
-    private String anschriftdesverbrauchers;
+    private String sonstigeVereinbarungen;
 
-    // ── Agent registration info ───────────────────────────────────────────
-    /** Eintragung im Handelsregister */
-    private String eintragung;
-
-    /** Berufshaftpflichtversicherung */
-    private String berufshaftpflichtversicherung;
+    /** Ort, Datum (first signature block) */
+    private String ortDatum;
 
     // ── Workflow ──────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    @Builder.Default
-    private VertragStatus status = VertragStatus.DRAFT;
+    private VertragStatus status;
 
-    @Lob
-    @Column(name = "pdf_data")
+    @Column(name = "pdf_data", columnDefinition = "BYTEA")
     private byte[] pdfData;
 
     @CreationTimestamp

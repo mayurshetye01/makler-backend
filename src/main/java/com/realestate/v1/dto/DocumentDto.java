@@ -2,6 +2,7 @@ package com.realestate.v1.dto;
 
 import lombok.Data;
 
+import com.realestate.v1.enums.DocumentStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ public class DocumentDto {
     // ── Server-assigned (null on request) ────────────────────────────────
     private Long id;
     private String propertyAddress;
-    private String status;
+    private DocumentStatus status;
     private Instant createdAt;
 
     // ── Required on request ───────────────────────────────────────────────

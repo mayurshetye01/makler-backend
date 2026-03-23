@@ -66,11 +66,11 @@ public class DocumentService {
             emailSender.sendWithAttachment(dto.getBuyerEmail(), subject,
                     "email/kaufabsichtserklaerung-email", model, filledPdf, filename);
 
-            document.setStatus(kaeuferSigned ? DocumentStatus.FULLY_SIGNED : DocumentStatus.MAKLER_SIGNED);
+            document.setStatus(kaeuferSigned ? DocumentStatus.SENT_FULLY_SIGNED : DocumentStatus.SENT_MAKLER_SIGNED);
             log.info("Email sent to {}", dto.getBuyerEmail());
         } catch (Exception e) {
             log.error("Email sending failed: {}", e.getMessage(), e);
-            document.setStatus(DocumentStatus.FAILED);
+            document.setStatus(DocumentStatus.EMAIL_FAILED);
         }
 
         document = documentRepository.save(document);

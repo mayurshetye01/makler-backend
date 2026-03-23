@@ -2,6 +2,7 @@ package com.realestate.v1.dto;
 
 import lombok.Data;
 
+import com.realestate.v1.enums.VertragStatus;
 import java.time.Instant;
 
 /**
@@ -14,45 +15,47 @@ public class MaklerVertragDto {
     // ── Server-assigned (null on request) ────────────────────────────────
     private Long id;
     private String propertyAddress;
-    private String status;
+    private VertragStatus status;
     private Instant createdAt;
 
     // ── Required on request ───────────────────────────────────────────────
     private Long propertyId;
-    private String vor;
-    private String email;
+    private String verkaeuferEmail;
 
-    // ── Auftraggeber ──────────────────────────────────────────────────────
-    private String strasse;
-    private String postleitzahl;
-    private String ort;
-    private String legitimationsdokument;
-    private String geburtsdatum;
-    private String staatsangehorigkeit;
+    // ── Verkäufer (Auftraggeber) ──────────────────────────────────────────
+    private String verkaeuferNameFirma;
+    private String verkaeuferGeburtsdatum;
+    private String verkaeuferStrasse;
+    private String verkaeuferHausnummer;
+    private String verkaeuferPlz;
+    private String verkaeuferOrt;
+    private String verkaeuferTelefon;
 
-    // ── Object details in contract ────────────────────────────────────────
-    private String objektart;
-    private String grandbuch;
-    private String hausnummer;
+    // ── Legitimation ──────────────────────────────────────────────────────
+    private Boolean legitdokPersonalausweis;
+    private Boolean legitdokReisepass;
+    private String verkaeuferAusweisnummer;
 
-    // ── Commercial terms ──────────────────────────────────────────────────
-    private String angestrebter;
-    private String vertragslaufzeit;
+    // ── Objekt details in contract ────────────────────────────────────────
+    private String objektArt;
+    private String objektAdresse;
+    private String objektGrundbuchFlurstuck;
+    private String objektVerkaufspreis;
 
-    // ── Additional clauses ────────────────────────────────────────────────
-    private String zusatzliche;
-    private String anmerkungen;
+    // ── Vertrag ───────────────────────────────────────────────────────────
+    private Boolean vertragsartAlleinauftrag;
+    private String vertragBeginn;
+    private String vertragEnde;
 
-    // ── Signature metadata ────────────────────────────────────────────────
-    private String ortdatum;
+    // ── Widerruf ──────────────────────────────────────────────────────────
+    private Boolean widerrufBestaetigung;
+    private Boolean widerrufSofortbeginn;
 
-    // ── Consumer information ──────────────────────────────────────────────
-    private String bestelltam;
-    private String namedesverbrauchers;
-    private String anschriftdesverbrauchers;
+    // ── Sonstiges ─────────────────────────────────────────────────────────
+    private String sonstigeVereinbarungen;
+    private String ortDatum;
 
-    // ── Agent registration ────────────────────────────────────────────────
-    private String eintragung;
-    private String berufshaftpflichtversicherung;
+    // ── Signatures (base64 PNG, inbound only – not persisted) ─────────────
+    private String maklerSignatureBase64;
+    private String verkaeuferSignatureBase64;
 }
-

@@ -2,6 +2,7 @@ package com.realestate.v1.tools;
 
 import com.realestate.v1.domain.Property;
 import com.realestate.v1.dto.DocumentDto;
+import com.realestate.v1.dto.MaklerVertragDto;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class PdfTemplateService {
 
     private static final String KAUFABSICHTSERKLAERUNG_TEMPLATE = "templates/kaufabsichtserklaerung-template.pdf";
+    private static final String MAKLERVERTRAG_TEMPLATE           = "templates/maklervertrag-template.pdf";
     private static final DateTimeFormatter dtf = DateTimeFormatter
             .ofPattern("dd. MMMM yyyy, HH:mm 'Uhr'")
             .withLocale(Locale.GERMAN)
@@ -82,10 +84,71 @@ public class PdfTemplateService {
         return pdfFormFiller.fill(KAUFABSICHTSERKLAERUNG_TEMPLATE, fields, signatures);
     }
 
+    /**
+     * Fills the Maklervertrag PDF template.
+     *
+     * @param property the property the contract relates to
+     * @param dto      the contract data containing seller details and contract terms
+     * @return filled and flattened PDF bytes
+     * @throws IOException if the template cannot be read or written
+     */
+    public byte[] fillMaklervertragTemplate(Property property, MaklerVertragDto dto) throws IOException {
+        String anschrift = safe(dto.getVerkaeuferStrasse())
+                + (dto.getVerkaeuferHausnummer() != null && !dto.getVerkaeuferHausnummer().isBlank()
+                   ? " " + dto.getVerkaeuferHausnummer() : "");
+        String plzOrt = safe(dto.getVerkaeuferPlz())
+                + (dto.getVerkaeuferOrt() != null && !dto.getVerkaeuferOrt().isBlank()
+                   ? " " + dto.getVerkaeuferOrt() : "");
+
+        String objektAdresse = dto.getObjektAdresse() != null ? dto.getObjektAdresse()
+                : (property != null ? property.getAdresseobjekt() : "");
+        String objektArt     = dto.getObjektArt()     != null ? dto.getObjektArt()
+                : (property != null ? safe(property.getObjektart()) : "");
+        String verkaufspreis = dto.getObjektVerkaufspreis() != null ? dto.getObjektVerkaufspreis()
+                : (property != null && property.getPreisvorstellung() != null
+                   ? property.getPreisvorstellung().toPlainString() : "");
+
+        Map<String, String> fields = new LinkedHashMap<>();
+        fields.put("verkaeufer-name-firma",      safe(dto.getVerkaeuferNameFirma()));
+        fields.put("verkaeufer-geburtsdatum",    safe(dto.getVerkaeuferGeburtsdatum()));
+        fields.put("verkaeufer-anschrift",       anschrift.trim());
+        fields.put("verkaeufer-plz-ort",         plzOrt.trim());
+        fields.put("verkaeufer-telefon",         safe(dto.getVerkaeuferTelefon()));
+        fields.put("verkaeufer-email",           safe(dto.getVerkaeuferEmail()));
+        fields.put("legitdok-personalausweis",   boolToCheckbox(dto.getLegitdokPersonalausweis()));
+        fields.put("legitdok-reisepass",         boolToCheckbox(dto.getLegitdokReisepass()));
+        fields.put("verkaeufer-ausweisnummer",   safe(dto.getVerkaeuferAusweisnummer()));
+        fields.put("objekt-art",                 objektArt);
+        fields.put("objekt-adresse",             objektAdresse);
+        fields.put("objekt-grundbuch-flurstuck", safe(dto.getObjektGrundbuchFlurstuck()));
+        fields.put("objekt-verkaufspreis",       verkaufspreis);
+        fields.put("vertragsart-alleinauftrag",  boolToCheckbox(dto.getVertragsartAlleinauftrag()));
+        fields.put("vertrag-beginn",             safe(dto.getVertragBeginn()));
+        fields.put("vertrag-ende",               safe(dto.getVertragEnde()));
+        fields.put("widerruf-bestaetigung",      boolToCheckbox(dto.getWiderrufBestaetigung()));
+        fields.put("widerruf-sofortbeginn",      boolToCheckbox(dto.getWiderrufSofortbeginn()));
+        fields.put("sonstige-vereinbarungen",    safe(dto.getSonstigeVereinbarungen()));
+        fields.put("ort-datum",                  safe(dto.getOrtDatum()));
+
+        Map<String, byte[]> signatures = new LinkedHashMap<>();
+        if (dto.getMaklerSignatureBase64() != null) {
+            signatures.put("unterschrift-makler", decodeBase64(dto.getMaklerSignatureBase64()));
+        }
+        if (dto.getVerkaeuferSignatureBase64() != null) {
+            signatures.put("unterschrift-verkaeufer", decodeBase64(dto.getVerkaeuferSignatureBase64()));
+        }
+
+        return pdfFormFiller.fill(MAKLERVERTRAG_TEMPLATE, fields, signatures);
+    }
+
     // ── Shared helpers ────────────────────────────────────────────────────────
 
     private String safe(String s) {
         return s == null ? "" : s;
+    }
+
+    private String boolToCheckbox(Boolean value) {
+        return Boolean.TRUE.equals(value) ? "Yes" : "Off";
     }
 
     private String formatPrice(BigDecimal price) {
