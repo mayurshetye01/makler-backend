@@ -3,19 +3,17 @@ package com.realestate.v1.mapper;
 import com.realestate.v1.domain.Property;
 import com.realestate.v1.dto.PropertyDto;
 import com.realestate.v1.enums.PropertyStatus;
+import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 
 @Component
+@RequiredArgsConstructor
 public class PropertyMapper {
 
     private final ModelMapper mm;
-
-    public PropertyMapper(ModelMapper mm) {
-        this.mm = mm;
-    }
 
     /** Map a PropertyDto (inbound) onto a new Property entity. */
     public Property toEntity(PropertyDto dto) {

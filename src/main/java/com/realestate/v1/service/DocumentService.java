@@ -10,6 +10,7 @@ import com.realestate.v1.repository.PropertyRepository;
 import com.realestate.v1.tools.EmailSender;
 import com.realestate.v1.tools.PdfTemplateService;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import java.util.Map;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class DocumentService {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentService.class);
@@ -30,18 +32,6 @@ public class DocumentService {
     private final DocumentMapper documentMapper;
     private final PdfTemplateService pdfTemplateService;
     private final EmailSender emailSender;
-
-    public DocumentService(PropertyRepository propertyRepository,
-                           DocumentRepository documentRepository,
-                           DocumentMapper documentMapper,
-                           PdfTemplateService pdfTemplateService,
-                           EmailSender emailSender) {
-        this.propertyRepository = propertyRepository;
-        this.documentRepository = documentRepository;
-        this.documentMapper     = documentMapper;
-        this.pdfTemplateService = pdfTemplateService;
-        this.emailSender        = emailSender;
-    }
 
     public DocumentDto sendDocument(DocumentDto dto) throws IOException {
         Property property = propertyRepository.findById(dto.getPropertyId())

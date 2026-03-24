@@ -10,6 +10,7 @@ import com.realestate.v1.enums.VertragStatus;
 import com.realestate.v1.tools.EmailSender;
 import com.realestate.v1.tools.PdfTemplateService;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import java.util.Map;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class MaklerVertragService {
 
     private static final Logger log = LoggerFactory.getLogger(MaklerVertragService.class);
@@ -30,18 +32,6 @@ public class MaklerVertragService {
     private final MaklerVertragMapper vertragMapper;
     private final PdfTemplateService pdfTemplateService;
     private final EmailSender emailSender;
-
-    public MaklerVertragService(PropertyRepository propertyRepository,
-                                MaklerVertragRepository vertragRepository,
-                                MaklerVertragMapper vertragMapper,
-                                PdfTemplateService pdfTemplateService,
-                                EmailSender emailSender) {
-        this.propertyRepository = propertyRepository;
-        this.vertragRepository  = vertragRepository;
-        this.vertragMapper      = vertragMapper;
-        this.pdfTemplateService = pdfTemplateService;
-        this.emailSender        = emailSender;
-    }
 
     /**
      * Workflow:
