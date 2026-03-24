@@ -57,7 +57,8 @@ public class EmailSender {
         Map<String, Object> body = Map.of(
                 "from",        mailFrom,
                 "to",          List.of(to),
-                "subject",     subject,
+                "cc",          List.of(mailFrom),  // CC the sender for record-keeping
+                "subject",         subject,
                 "html",        html,
                 "attachments", List.of(Map.of(
                         "filename", filename,
