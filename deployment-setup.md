@@ -1,9 +1,12 @@
 # Makler App — Deployment Guide (Render + Neon)
 
-**Stack:** Angular (Render Static Site) · Spring Boot (Render Web Service) · PostgreSQL (Neon)  
-**Cost:** Free · No credit card required · Two accounts (Render + Neon), both via GitHub SSO
+**Stack:** Angular (Render Static Site) · Spring Boot (Render Web Service) · PostgreSQL (Neon)
+**Cost:** $0 · Free · Two accounts (Render + Neon), both via GitHub SSO
+**App URL:** https://app.traumimmobilien-projekt.de
 
 > **Email:** Sent via [Resend](https://resend.com) HTTP API — no SMTP ports used, works on Render free tier.
+> **Cold start prevention:** UptimeRobot pings the backend every 12 minutes to keep it warm.
+> **PDF backup:** Agent is CC'd on every email sent — PDFs land in agent's inbox as a paper trail.
 
 ---
 
@@ -11,7 +14,7 @@
 
 - Both `makler-backend` and `makler-frontend` repos pushed to GitHub
 - A **Resend** account for email sending — sign up at resend.com with GitHub (no phone, no card)
-  - After signup → left sidebar → **API Keys** → **Create API Key** → give it any name → click **Add** → **copy the key immediately** (it is only shown once)
+   - After signup → left sidebar → **API Keys** → **Create API Key** → give it any name → click **Add** → **copy the key immediately** (it is only shown once)
 - **Resend domain verification** — required to send emails to real recipients (see Part 0 below)
 
 ---
@@ -22,6 +25,9 @@
 
 1. Go to **resend.com** → left sidebar → **Domains** → **Add Domain**
 2. Enter `traumimmobilien-projekt.de` → click **Add**
+
+> **Important:** Add the **root domain** `traumimmobilien-projekt.de`, not a subdomain. Resend recommends subdomains for high-volume senders to protect domain reputation, but this does not apply at single-agent scale.
+
 3. Resend gives you **3 DNS records** to add:
    - 1 × TXT record (domain ownership proof)
    - 2 × TXT records (DKIM signing keys)
@@ -38,9 +44,11 @@ Once verified, you can send from `info@traumimmobilien-projekt.de` to any recipi
 
 ```
 1. Neon     → get the JDBC connection string
-2. Backend  → deploy on Render, wire in DB + Resend env vars
+2. Backend  → deploy on Render, wire in DB + Resend + auth env vars
 3. Frontend → create prod environment file, deploy on Render
 4. CORS     → update backend env var with the frontend URL
+5. Domain   → add custom domain app.traumimmobilien-projekt.de
+6. UptimeRobot → set up keep-warm pinging
 ```
 
 ---
@@ -62,13 +70,15 @@ Once verified, you can send from `info@traumimmobilien-projekt.de` to any recipi
 
 > Flyway runs automatically on first backend boot and creates all tables. Nothing else to do here.
 
+
+
 ---
 
 ## Part 2 — Backend on Render ~30 min
 
 ### 2a — Add the Dockerfile to the repo
 
-A `Dockerfile` is already present in the root of `makler-backend`.  
+A `Dockerfile` is already present in the root of `makler-backend`.
 Commit and push it to GitHub if not already done:
 
 ```bash
@@ -89,7 +99,7 @@ git push
 5. Fill in the settings:
 
    | Setting | Value |
-   |---|---|
+      |---|---|
    | **Name** | `makler-backend` |
    | **Region** | Frankfurt (EU Central) |
    | **Environment** | Docker |
@@ -109,9 +119,12 @@ Once the service is created, go to **Environment** tab and add these:
 | `SPRING_DATASOURCE_USERNAME` | `neondb_owner` | From Neon |
 | `SPRING_DATASOURCE_PASSWORD` | `••••••••` | From Neon |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `none` | Let Flyway manage schema |
-| `CORS_ALLOWED_ORIGINS` | `https://makler-frontend.onrender.com` | **Update in Part 4** after frontend is live |
+| `CORS_ALLOWED_ORIGINS` | `https://app.traumimmobilien-projekt.de` | Custom domain — update after Part 5 if not set up yet |
 | `RESEND_API_KEY` | `re_xxxxxxxxxxxx` | From resend.com → API Keys |
-| `MAIL_FROM` | `Traum Immobilien <info@traumimmobilien-projekt.de>` | Use after domain is verified in Resend. Before verification, use `onboarding@resend.dev` (sends to your own email only) |
+| `MAIL_FROM` | `Traum Immobilien <info@traumimmobilien-projekt.de>` | Use after domain is verified in Resend. Also used as CC recipient in every email for PDF paper trail |
+| `APP_USERNAME` | `agent` | Login username for the app |
+| `APP_PASSWORD` | `••••••••` | Login password — choose a strong password |
+| `JWT_SECRET` | `••••••••` | Min 32 chars — generate with `openssl rand -base64 32` |
 
 > After adding all env vars, click **Save Changes** — Render triggers a redeploy automatically.
 
@@ -119,9 +132,9 @@ Once the service is created, go to **Environment** tab and add these:
 
 Once the deploy shows **Live**, open:
 ```
-https://makler-backend.onrender.com/api/v1/properties
+https://makler-backend.onrender.com/health
 ```
-You should get an empty JSON array `[]` — the DB is connected and Flyway has run.
+You should get `OK` — the backend is running.
 
 > **Note the backend URL** — you will need it in Part 3.
 
@@ -136,7 +149,7 @@ Open `makler-frontend/src/environments/environment.prod.ts` and set the backend 
 ```typescript
 export const environment = {
   production: true,
-  baseApiUrl: 'https://makler-backend.onrender.com/api/v1',  // ← your Render backend URL
+  baseApiUrl: 'https://makler-backend.onrender.com/api/v1',
 };
 ```
 
@@ -154,7 +167,7 @@ git push
 3. Fill in the settings:
 
    | Setting | Value |
-   |---|---|
+      |---|---|
    | **Name** | `makler-frontend` |
    | **Branch** | `main` |
    | **Build Command** | `npm install && npm run build` |
@@ -184,18 +197,67 @@ Click **Save**.
 2. Open **Environment** tab
 3. Update `CORS_ALLOWED_ORIGINS`:
    ```
-   https://makler-frontend.onrender.com
+   https://app.traumimmobilien-projekt.de
    ```
 4. Click **Save Changes** — backend redeploys automatically
 
 ---
 
-## Part 5 — Verify end-to-end
+## Part 5 — Custom Domain ~5 min
 
-1. Open `https://makler-frontend.onrender.com` in a browser
-2. Navigate to **Objekte** — the list should load (empty is fine)
-3. Create a test property → check it appears in the list
-4. Navigate to **Kaufabsichtserklärungen** → send a test document to your own email
+### 5a — Add CNAME in your domain registrar
+
+Go to your domain registrar → DNS settings → add:
+
+| Type | Name | Value |
+|---|---|---|
+| CNAME | app | makler-frontend.onrender.com |
+
+### 5b — Add custom domain in Render
+
+1. Go to **Render → makler-frontend static site → Settings**
+2. Scroll to **Custom Domains → Add Custom Domain**
+3. Enter `app.traumimmobilien-projekt.de`
+4. Click **Save** — Render verifies the CNAME and issues SSL certificate automatically
+
+Once DNS propagates the app is accessible at:
+```
+https://app.traumimmobilien-projekt.de
+```
+
+> DNS propagation usually takes a few minutes but can take up to 48h.
+
+---
+
+## Part 6 — UptimeRobot (Cold Start Prevention) ~5 min
+
+The free Render Web Service spins down after 15 min of inactivity. UptimeRobot keeps it warm by pinging every 12 minutes.
+
+1. Go to **uptimerobot.com** → sign up free
+2. Click **Add New Monitor**
+3. Fill in:
+
+   | Field | Value |
+      |---|---|
+   | **Monitor Type** | HTTP(s) |
+   | **Friendly Name** | Makler Backend |
+   | **URL** | `https://makler-backend.onrender.com/health` |
+   | **Monitoring Method** | HEAD |
+   | **Interval** | 12 minutes |
+
+4. Click **Create Monitor** — status should turn green within a minute
+
+> The `/health` endpoint handles both GET and HEAD requests. UptimeRobot free tier only supports HEAD — this is fine.
+
+---
+
+## Part 7 — Verify end-to-end
+
+1. Open `https://app.traumimmobilien-projekt.de` in a browser
+2. Log in with the credentials set in `APP_USERNAME` and `APP_PASSWORD`
+3. Navigate to **Objekte** — the list should load (empty is fine)
+4. Create a test property → check it appears in the list
+5. Navigate to **Kaufabsichtserklärungen** → send a test document → verify agent receives a CC copy in inbox
 
 ---
 
@@ -213,14 +275,16 @@ cd makler-frontend && git push origin main  # Render runs npm build + redeploys
 
 ---
 
-## Cold start note
+## Cost Summary
 
-The free Render Web Service **spins down after 15 min of inactivity**.  
-The next request after idle takes ~30–60 seconds to wake up.
-
-**To prevent this (optional):** Sign up at **uptimerobot.com** (free) → create an HTTP monitor  
-pointing at `https://makler-backend.onrender.com/api/v1/properties` every **10 minutes**.  
-This keeps the service warm at all times.
+| Service | Plan | Cost |
+|---|---|---|
+| Render Web Service (backend) | Free | $0 |
+| Render Static Site (frontend) | Free | $0 |
+| Neon PostgreSQL | Free | $0 |
+| Resend | Free (3000 emails/month) | $0 |
+| UptimeRobot | Free | $0 |
+| **Total** | | **$0/month** |
 
 ---
 
@@ -233,6 +297,10 @@ This keeps the service warm at all times.
 | `500` on first request | DB connection failed | Double-check Neon JDBC URL includes `?sslmode=require` |
 | Flyway error on boot | Migration already applied | Usually safe to ignore `already applied` warnings |
 | Page 404 on refresh | SPA redirect missing | Add the `/*` → `/index.html` rewrite rule in Render static site settings |
-| Email not sending | Wrong API key | Verify `RESEND_API_KEY` env var is set correctly in Render; check Resend dashboard for send logs |
+| Email not sending | Wrong API key or unverified domain | Verify `RESEND_API_KEY` and that root domain `traumimmobilien-projekt.de` is verified in Resend (not a subdomain) |
+| Agent not receiving CC | MAIL_FROM extraction issue | Verify the email service extracts the plain email address from `MAIL_FROM` correctly when setting CC |
 | Frontend shows old data | Browser cache | Hard refresh (`Cmd+Shift+R`) or clear cache |
-
+| Login fails | Wrong credentials | Verify `APP_USERNAME` and `APP_PASSWORD` env vars in Render backend |
+| JWT errors | Weak or missing secret | Verify `JWT_SECRET` is set and is at least 32 characters |
+| Cold start still happening | UptimeRobot misconfigured | Check monitor is green in UptimeRobot dashboard and interval is under 15 minutes |
+| Custom domain not loading | DNS not propagated | Wait up to 48h or check CNAME record in registrar DNS settings |
