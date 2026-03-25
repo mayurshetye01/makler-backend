@@ -9,9 +9,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-    @Value("${APP_USERNAME}")
+    @Value("${app.username}")
     private String appUsername;
-    @Value("${APP_PASSWORD}")
+    @Value("${app.password}")
     private String appPassword;
     private final JwtUtil jwtUtil;
 
