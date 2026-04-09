@@ -1,6 +1,7 @@
 package com.realestate.v1.domain;
 
 import com.realestate.v1.enums.DocumentStatus;
+import com.realestate.v1.enums.DocumentTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -55,6 +56,12 @@ public class Document {
     // ── Generated PDF ──────────────────────────────────────────────────────
     @Column(columnDefinition = "BYTEA")
     private byte[] pdfData;
+
+    // ── Document Type ──────────────────────────────────────────────────────
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private DocumentTypeEnum documentType = DocumentTypeEnum.KAUFABSICHTSERKLAERUNG;
 
     // ── Status ─────────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)

@@ -29,6 +29,7 @@ CREATE TABLE properties (
     preisvorstellung     NUMERIC(12, 2),
     stellplatz           NUMERIC(12, 2),
     einbaukuche          NUMERIC(12, 2),
+    hausgeld             NUMERIC(12, 2),
 
     -- Object type & basic facts
     objektart            VARCHAR(400),
@@ -58,7 +59,6 @@ CREATE TABLE properties (
     etage                INTEGER,
     etagenzahigesamt     INTEGER,
     anzahiwohneinheiten  INTEGER,
-    wohneinheiten        VARCHAR(400),
     personenuafzug       VARCHAR(400),
     garage               VARCHAR(400),
     gemeinschaftliche    VARCHAR(400),
@@ -66,7 +66,6 @@ CREATE TABLE properties (
 
     -- Heating & energy
     heizung              VARCHAR(400),
-    befeuereng           VARCHAR(400),
     warmwasserversorgung VARCHAR(400),
 
     -- Interior
@@ -81,10 +80,9 @@ CREATE TABLE properties (
 
     -- Accessibility
     betreuteswohnen      VARCHAR(400),
-    seniorengerechtes    VARCHAR(400),
     rollstuhlgerecht     VARCHAR(400),
     kabelanschluss       VARCHAR(400),
-    teilung              VARCHAR(400),
+    glasfaser            VARCHAR(400),
 
     -- Location
     lage                 VARCHAR(400),

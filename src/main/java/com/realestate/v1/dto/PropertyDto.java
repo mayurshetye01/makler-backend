@@ -43,6 +43,7 @@ public class PropertyDto {
     private BigDecimal preisvorstellung;
     private BigDecimal stellplatz;
     private BigDecimal einbaukuche;
+    private BigDecimal hausgeld;
 
     // ── Object type & basic facts ─────────────────────────────────────────
     private String objektart;
@@ -72,7 +73,6 @@ public class PropertyDto {
     private Integer etage;
     private Integer etagenzahigesamt;
     private Integer anzahiwohneinheiten;
-    private String wohneinheiten;
     private String personenuafzug;
     private String garage;
     private String gemeinschaftliche;
@@ -80,7 +80,6 @@ public class PropertyDto {
 
     // ── Heating & energy ─────────────────────────────────────────────────
     private String heizung;
-    private String befeuereng;
     private String warmwasserversorgung;
 
     // ── Interior ──────────────────────────────────────────────────────────
@@ -95,10 +94,9 @@ public class PropertyDto {
 
     // ── Accessibility ─────────────────────────────────────────────────────
     private String betreuteswohnen;
-    private String seniorengerechtes;
     private String rollstuhlgerecht;
     private String kabelanschluss;
-    private String teilung;
+    private String glasfaser;
 
     // ── Location ──────────────────────────────────────────────────────────
     private String lage;

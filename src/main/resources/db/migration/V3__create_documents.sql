@@ -29,6 +29,9 @@ CREATE TABLE documents (
     -- Generated PDF bytes (stored in DB, no filesystem)
     pdf_data                BYTEA,
 
+    -- Document type (KAUFABSICHTSERKLAERUNG, UEBERGABEPROTOKOLL)
+    document_type           VARCHAR(50) NOT NULL DEFAULT 'KAUFABSICHTSERKLAERUNG',
+
     -- Status: SENT_MAKLER_SIGNED | SENT_FULLY_SIGNED | EMAIL_FAILED (always set explicitly by service)
     status                  VARCHAR(50)  NOT NULL,
 

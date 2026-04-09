@@ -66,6 +66,12 @@ public class PropertyService {
         return propertyMapper.toDto(attemptOnOfficeSync(findById(id)));
     }
 
+    public void deleteProperty(Long id) {
+        Property property = findById(id);
+        propertyRepository.delete(property);
+        log.info("Property id={} deleted", id);
+    }
+
     // ── helpers ───────────────────────────────────────────────────────────
 
     private Property findById(Long id) {

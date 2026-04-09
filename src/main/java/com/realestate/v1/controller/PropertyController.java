@@ -38,6 +38,12 @@ public class PropertyController {
         return propertyService.updateProperty(id, dto);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        propertyService.deleteProperty(id);
+    }
+
     @PostMapping("/{id}/sync")
     public PropertyDto sync(@PathVariable Long id) {
         return propertyService.syncToOnOffice(id);

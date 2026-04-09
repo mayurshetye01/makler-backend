@@ -90,6 +90,10 @@ public class Property {
     @Column(precision = 12, scale = 2)
     private BigDecimal einbaukuche;
 
+    /** Hausgeld / monthly property fee */
+    @Column(precision = 12, scale = 2)
+    private BigDecimal hausgeld;
+
     // ── Object type & basic facts ─────────────────────────────────────────
     /** Objektart (e.g. Wohnung, Haus, Grundstück) */
     private String objektart;
@@ -147,8 +151,6 @@ public class Property {
     /** Anzahl Wohneinheiten gesamt */
     private Integer anzahiwohneinheiten;
 
-    /** Wohneinheiten monatlich */
-    private String wohneinheiten;
 
     /** Personenaufzug */
     private String personenuafzug;
@@ -164,7 +166,6 @@ public class Property {
 
     // ── Heating & energy ─────────────────────────────────────────────────
     private String heizung;
-    private String befeuereng;
     private String warmwasserversorgung;
 
     // ── Interior ──────────────────────────────────────────────────────────
@@ -182,10 +183,9 @@ public class Property {
 
     // ── Accessibility ─────────────────────────────────────────────────────
     private String betreuteswohnen;
-    private String seniorengerechtes;
     private String rollstuhlgerecht;
     private String kabelanschluss;
-    private String teilung;
+    private String glasfaser;
 
     // ── Location ──────────────────────────────────────────────────────────
     private String lage;
