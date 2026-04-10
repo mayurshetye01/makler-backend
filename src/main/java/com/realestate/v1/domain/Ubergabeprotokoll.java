@@ -61,14 +61,14 @@ public class Ubergabeprotokoll {
     private Boolean schlusselKeineWeiteren;
     private Boolean schlusselKaufpreisBezahlt;
     private Boolean schlusselKaufpreisNichtBezahlt;
-    private Boolean schlusselVerbliebVereinbart;
+    private Boolean schlusselVerbleibVereinbart;
 
     // ── Condition Checkboxes ───────────────────────────────────────────────
     private Boolean zustandVertraglichOk;
     private Boolean zustandBeanstandung;
 
     // ── Ownership ──────────────────────────────────────────────────────────
-    private Boolean imNamensDesEigentuemers;
+    private Boolean imNamenDesEigentuemers;
     private Boolean anDenKaeufer;
     private Boolean inVertretung;
 

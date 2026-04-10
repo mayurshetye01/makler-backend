@@ -173,14 +173,14 @@ public class PdfTemplateService {
         fields.put("schlussel-keine-weiteren", boolToCheckbox(dto.getSchlusselKeineWeiteren()));
         fields.put("schlussel-kaufpreis-bezahlt", boolToCheckbox(dto.getSchlusselKaufpreisBezahlt()));
         fields.put("schlussel-kaufpreis-nicht-bezahlt", boolToCheckbox(dto.getSchlusselKaufpreisNichtBezahlt()));
-        fields.put("schlussel-verbleib-vereinbart", boolToCheckbox(dto.getSchlusselVerbliebVereinbart()));
+        fields.put("schlussel-verbleib-vereinbart", boolToCheckbox(dto.getSchlusselVerbleibVereinbart()));
 
         // ── Condition Checkboxes ───────────────────────────────────────────
         fields.put("zustand-vertraglich-ok",  boolToCheckbox(dto.getZustandVertraglichOk()));
         fields.put("zustand-beanstandung",    boolToCheckbox(dto.getZustandBeanstandung()));
 
         // ── Ownership ──────────────────────────────────────────────────────
-        fields.put("im-namen-des-eigentuemers", boolToCheckbox(dto.getImNamensDesEigentuemers()));
+        fields.put("im-namen-des-eigentuemers", boolToCheckbox(dto.getImNamenDesEigentuemers()));
         fields.put("an-den-kaeufer",            boolToCheckbox(dto.getAnDenKaeufer()));
         fields.put("in-vertretung",             boolToCheckbox(dto.getInVertretung()));
 
