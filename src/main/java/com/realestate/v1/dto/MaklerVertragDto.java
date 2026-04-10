@@ -47,6 +47,7 @@ public class MaklerVertragDto {
     private Boolean vertragsartAlleinauftrag;
     private String vertragBeginn;
     private String vertragEnde;
+    private String provisionProzent;
 
     // ── Widerruf ──────────────────────────────────────────────────────────
     private Boolean widerrufBestaetigung;

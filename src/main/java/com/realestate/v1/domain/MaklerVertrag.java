@@ -102,6 +102,9 @@ public class MaklerVertrag {
     /** Vertragsende */
     private String vertragEnde;
 
+    /** Maklerprovision in Prozent */
+    private String provisionProzent;
+
     // ── Widerruf ──────────────────────────────────────────────────────────
     /** Bestätigung des Widerrufs */
     private Boolean widerrufBestaetigung;
@@ -110,7 +113,7 @@ public class MaklerVertrag {
     private Boolean widerrufSofortbeginn;
 
     // ── Sonstiges ─────────────────────────────────────────────────────────
-    /** Zusätzliche Vereinbarungen (handschriftlich) */
+    /** Zusätzliche Vereinbarungen */
     @Column(columnDefinition = "TEXT")
     private String sonstigeVereinbarungen;
 

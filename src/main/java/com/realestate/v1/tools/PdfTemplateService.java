@@ -111,33 +111,37 @@ public class PdfTemplateService {
                    ? property.getPreisvorstellung().toPlainString() : "");
 
         Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("verkaeufer-name-firma",      safe(dto.getVerkaeuferNameFirma()));
-        fields.put("verkaeufer-geburtsdatum",    safe(dto.getVerkaeuferGeburtsdatum()));
-        fields.put("verkaeufer-anschrift",       anschrift.trim());
-        fields.put("verkaeufer-plz-ort",         plzOrt.trim());
-        fields.put("verkaeufer-telefon",         safe(dto.getVerkaeuferTelefon()));
-        fields.put("verkaeufer-email",           safe(dto.getVerkaeuferEmail()));
-        fields.put("legitdok-personalausweis",   boolToCheckbox(dto.getLegitdokPersonalausweis()));
-        fields.put("legitdok-reisepass",         boolToCheckbox(dto.getLegitdokReisepass()));
-        fields.put("verkaeufer-ausweisnummer",   safe(dto.getVerkaeuferAusweisnummer()));
-        fields.put("objekt-art",                 objektArt);
-        fields.put("objekt-adresse",             objektAdresse);
-        fields.put("objekt-grundbuch-flurstuck", safe(dto.getObjektGrundbuchFlurstuck()));
-        fields.put("objekt-verkaufspreis",       verkaufspreis);
-        fields.put("vertragsart-alleinauftrag",  boolToCheckbox(dto.getVertragsartAlleinauftrag()));
-        fields.put("vertrag-beginn",             safe(dto.getVertragBeginn()));
-        fields.put("vertrag-ende",               safe(dto.getVertragEnde()));
-        fields.put("widerruf-bestaetigung",      boolToCheckbox(dto.getWiderrufBestaetigung()));
-        fields.put("widerruf-sofortbeginn",      boolToCheckbox(dto.getWiderrufSofortbeginn()));
-        fields.put("sonstige-vereinbarungen",    safe(dto.getSonstigeVereinbarungen()));
-        fields.put("ort-datum",                  safe(dto.getOrtDatum()));
+        fields.put("name-firma",                        safe(dto.getVerkaeuferNameFirma()));
+        fields.put("geburtsdatum",                      safe(dto.getVerkaeuferGeburtsdatum()));
+        fields.put("anschrift",                         anschrift.trim());
+        fields.put("plz-ort",                           plzOrt.trim());
+        fields.put("telefon",                           safe(dto.getVerkaeuferTelefon()));
+        fields.put("e-mail",                            safe(dto.getVerkaeuferEmail()));
+        fields.put("legitimation-personalausweis",      boolToCheckbox(dto.getLegitdokPersonalausweis()));
+        fields.put("legitimation-reisepass",            boolToCheckbox(dto.getLegitdokReisepass()));
+        fields.put("ausweisnummer",                     safe(dto.getVerkaeuferAusweisnummer()));
+        fields.put("objektart",                         objektArt);
+        fields.put("adresse",                           objektAdresse);
+        fields.put("grundbuch-flurstuck",               safe(dto.getObjektGrundbuchFlurstuck()));
+        fields.put("angestrebter-verkaufspreis",        verkaufspreis);
+        fields.put("makler-alleinauftrag",              boolToCheckbox(dto.getVertragsartAlleinauftrag()));
+        fields.put("vertragsbeginn",                    safe(dto.getVertragBeginn()));
+        fields.put("vertragsende",                      safe(dto.getVertragEnde()));
+        fields.put("provision-prozent",                 safe(dto.getProvisionProzent()));
+        fields.put("widerrufsbelehrung-bestatigung",    boolToCheckbox(dto.getWiderrufBestaetigung()));
+        fields.put("tatigkeit-sofort-beginnt",          boolToCheckbox(dto.getWiderrufSofortbeginn()));
+        String[] sonstigeLines = splitLines(safe(dto.getSonstigeVereinbarungen()), 3);
+        fields.put("sonstige-vereinbarungen-1",         sonstigeLines[0]);
+        fields.put("sonstige-vereinbarungen-2",         sonstigeLines[1]);
+        fields.put("sonstige-vereinbarungen-3",         sonstigeLines[2]);
+        fields.put("ort-datum",                         safe(dto.getOrtDatum()));
 
         Map<String, byte[]> signatures = new LinkedHashMap<>();
         if (dto.getMaklerSignatureBase64() != null) {
-            signatures.put("unterschrift-makler", decodeBase64(dto.getMaklerSignatureBase64()));
+            signatures.put("unterschrift-traum-immobilien-projekt", decodeBase64(dto.getMaklerSignatureBase64()));
         }
         if (dto.getVerkaeuferSignatureBase64() != null) {
-            signatures.put("unterschrift-verkaeufer", decodeBase64(dto.getVerkaeuferSignatureBase64()));
+            signatures.put("unterschrift-auftraggeber", decodeBase64(dto.getVerkaeuferSignatureBase64()));
         }
 
         return pdfFormFiller.fill(MAKLERVERTRAG_TEMPLATE, fields, signatures);
@@ -224,6 +228,28 @@ public class PdfTemplateService {
 
     private String safe(String s) {
         return s == null ? "" : s;
+    }
+
+    /**
+     * Splits a multi-line string into exactly {@code count} buckets by newline.
+     * Lines beyond the last bucket are appended to the last bucket.
+     * Returns an array of length {@code count}; empty string for missing lines.
+     */
+    private String[] splitLines(String text, int count) {
+        String[] result = new String[count];
+        java.util.Arrays.fill(result, "");
+        if (text == null || text.isBlank()) return result;
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (i < count - 1) {
+                result[i] = lines[i].trim();
+            } else {
+                // append remaining lines (with newline) into last bucket
+                result[count - 1] = (result[count - 1].isEmpty() ? "" : result[count - 1] + "\n")
+                        + lines[i].trim();
+            }
+        }
+        return result;
     }
 
     private String boolToCheckbox(Boolean value) {

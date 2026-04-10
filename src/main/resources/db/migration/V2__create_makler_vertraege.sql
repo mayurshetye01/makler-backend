@@ -37,6 +37,7 @@ CREATE TABLE makler_vertraege (
     vertragsart_alleinauftrag    BOOLEAN,
     vertrag_beginn               VARCHAR(400),
     vertrag_ende                 VARCHAR(400),
+    provision_prozent            VARCHAR(50),
 
     -- Widerruf
     widerruf_bestaetigung        BOOLEAN,
