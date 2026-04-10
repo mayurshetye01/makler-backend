@@ -1,10 +1,13 @@
 package com.realestate.v1.tools;
 
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget;
 import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm;
@@ -23,6 +26,7 @@ import java.util.Map;
 public class PdfFormFiller {
 
     private static final Logger log = LoggerFactory.getLogger(PdfFormFiller.class);
+    private static final String UNICODE_FONT_PATH = "fonts/LiberationSans-Regular.ttf";
 
     /**
      * Loads a PDF AcroForm template from the classpath, sets text fields,
@@ -41,6 +45,17 @@ public class PdfFormFiller {
             if (acroForm == null) {
                 throw new IllegalStateException("PDF template has no AcroForm fields: " + templatePath);
             }
+
+            // Embed a Unicode-capable font so German umlauts (ü, ä, ö, ß) work on any OS/container
+            PDType0Font font = PDType0Font.load(pdf,
+                    new ClassPathResource(UNICODE_FONT_PATH).getInputStream(), false);
+            PDResources defaultResources = acroForm.getDefaultResources();
+            if (defaultResources == null) {
+                defaultResources = new PDResources();
+                acroForm.setDefaultResources(defaultResources);
+            }
+            COSName fontName = defaultResources.add(font);
+            acroForm.setDefaultAppearance("/" + fontName.getName() + " 0 Tf 0 g");
 
             // Set text fields
             for (Map.Entry<String, String> entry : fields.entrySet()) {
