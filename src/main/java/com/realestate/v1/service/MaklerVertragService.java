@@ -6,7 +6,7 @@ import com.realestate.v1.dto.MaklerVertragDto;
 import com.realestate.v1.mapper.MaklerVertragMapper;
 import com.realestate.v1.repository.PropertyRepository;
 import com.realestate.v1.repository.MaklerVertragRepository;
-import com.realestate.v1.enums.VertragStatus;
+import com.realestate.v1.enums.DocumentStatus;
 import com.realestate.v1.tools.EmailSender;
 import com.realestate.v1.tools.PdfTemplateService;
 import jakarta.persistence.EntityNotFoundException;
@@ -70,11 +70,11 @@ public class MaklerVertragService {
             );
             emailSender.sendWithAttachment(dto.getVerkaeuferEmail(), subject,
                     "email/maklervertrag-email", model, filledPdf, filename);
-            vertrag.setStatus(verkaeuferSigned ? VertragStatus.SENT_FULLY_SIGNED : VertragStatus.SENT_MAKLER_SIGNED);
+            vertrag.setStatus(verkaeuferSigned ? DocumentStatus.SENT_FULLY_SIGNED : DocumentStatus.SENT_MAKLER_SIGNED);
             log.info("Maklervertrag email sent to {}", dto.getVerkaeuferEmail());
         } catch (Exception e) {
             log.error("Email sending failed: {}", e.getMessage(), e);
-            vertrag.setStatus(VertragStatus.EMAIL_FAILED);
+            vertrag.setStatus(DocumentStatus.EMAIL_FAILED);
         }
 
         vertrag = vertragRepository.save(vertrag);

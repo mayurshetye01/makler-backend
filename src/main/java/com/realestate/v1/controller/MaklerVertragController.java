@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/vertraege")
+@RequestMapping("/api/v1/maklervertraege")
 public class MaklerVertragController {
 
     private final MaklerVertragService service;

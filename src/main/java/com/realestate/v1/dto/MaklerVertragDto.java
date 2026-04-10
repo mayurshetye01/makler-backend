@@ -1,12 +1,13 @@
 package com.realestate.v1.dto;
 
+import com.realestate.v1.enums.DocumentStatus;
 import lombok.Data;
 
-import com.realestate.v1.enums.VertragStatus;
 import java.time.Instant;
 
 /**
- * Single DTO for MaklerVertrag — used for both request and response.
+ * DTO for Maklervertrag document.
+ * Used for both request and response.
  * Server-only fields (id, propertyAddress, status, createdAt) are null on inbound requests.
  */
 @Data
@@ -15,7 +16,7 @@ public class MaklerVertragDto {
     // ── Server-assigned (null on request) ────────────────────────────────
     private Long id;
     private String propertyAddress;
-    private VertragStatus status;
+    private DocumentStatus status;
     private Instant createdAt;
 
     // ── Required on request ───────────────────────────────────────────────

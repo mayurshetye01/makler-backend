@@ -18,7 +18,7 @@ public class MaklerVertragMapper {
     }
 
     /**
-     * Map a MaklerVertrag entity to a MaklerVertragDto (outbound).
+     * Map a Maklervertrag entity to a MaklerVertragDto (outbound).
      * Manually sets the derived fields propertyId and propertyAddress.
      */
     public MaklerVertragDto toDto(MaklerVertrag vertrag) {

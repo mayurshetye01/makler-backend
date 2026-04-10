@@ -1,8 +1,9 @@
 package com.realestate.v1.tools;
 
 import com.realestate.v1.domain.Property;
-import com.realestate.v1.dto.DocumentDto;
+import com.realestate.v1.dto.KaufabsichtserklaerungDto;
 import com.realestate.v1.dto.MaklerVertragDto;
+import com.realestate.v1.dto.UbergabeprotokollDto;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -27,6 +28,7 @@ public class PdfTemplateService {
 
     private static final String KAUFABSICHTSERKLAERUNG_TEMPLATE = "templates/kaufabsichtserklaerung-template.pdf";
     private static final String MAKLERVERTRAG_TEMPLATE           = "templates/maklervertrag-template.pdf";
+    private static final String UBERGABEPROTOKOLL_TEMPLATE       = "templates/ubergabeprotokoll-template.pdf";
     private static final DateTimeFormatter dtf = DateTimeFormatter
             .ofPattern("dd. MMMM yyyy, HH:mm 'Uhr'")
             .withLocale(Locale.GERMAN)
@@ -46,7 +48,7 @@ public class PdfTemplateService {
      * @return filled and flattened PDF bytes
      * @throws IOException if the template cannot be read or written
      */
-    public byte[] fillKaufabsichtserklaerungTemplate(Property property, DocumentDto dto) throws IOException {
+    public byte[] fillKaufabsichtserklaerungTemplate(Property property, KaufabsichtserklaerungDto dto) throws IOException {
         String buyerAddressLine = safe(dto.getBuyerStrasse())
                 + (dto.getBuyerHausnummer() != null ? " " + dto.getBuyerHausnummer() : "");
 
@@ -139,6 +141,78 @@ public class PdfTemplateService {
         }
 
         return pdfFormFiller.fill(MAKLERVERTRAG_TEMPLATE, fields, signatures);
+    }
+
+    /**
+     * Fills the Übergabeprotokoll PDF template.
+     *
+     * @param property the property the handover relates to
+     * @param dto      the handover protocol data containing all handover details
+     * @return filled and flattened PDF bytes
+     * @throws IOException if the template cannot be read or written
+     */
+    public byte[] fillUbergabeprotokollTemplate(Property property, UbergabeprotokollDto dto) throws IOException {
+        Map<String, String> fields = new LinkedHashMap<>();
+
+        // ── Basic Information ──────────────────────────────────────────────
+        fields.put("immobilien-adresse",    safe(dto.getImmobilienAdresse()));
+        fields.put("datum-ortstermin",      safe(dto.getDatumOrtstermin()));
+
+        // ── Participants ───────────────────────────────────────────────────
+        fields.put("uebergeber-name",       safe(dto.getUebergeberName()));
+        fields.put("verkaeufer-name",       safe(dto.getVerkaeuferName()));
+        fields.put("kaeufer-name",          safe(dto.getKaeuferName()));
+        fields.put("vertreter-name",        safe(dto.getVertreterName()));
+        fields.put("zeugen",                safe(dto.getZeugen()));
+
+        // ── Condition & Issues ─────────────────────────────────────────────
+        fields.put("beanstandung-text",     safe(dto.getBeanstandungText()));
+
+        // ── Keys ───────────────────────────────────────────────────────────
+        fields.put("schlussel-verbleibt-bei", safe(dto.getSchlusselVerbleibtBei()));
+        fields.put("schlussel-keine-weiteren", boolToCheckbox(dto.getSchlusselKeineWeiteren()));
+        fields.put("schlussel-kaufpreis-bezahlt", boolToCheckbox(dto.getSchlusselKaufpreisBezahlt()));
+        fields.put("schlussel-kaufpreis-nicht-bezahlt", boolToCheckbox(dto.getSchlusselKaufpreisNichtBezahlt()));
+        fields.put("schlussel-verbleib-vereinbart", boolToCheckbox(dto.getSchlusselVerbliebVereinbart()));
+
+        // ── Condition Checkboxes ───────────────────────────────────────────
+        fields.put("zustand-vertraglich-ok",  boolToCheckbox(dto.getZustandVertraglichOk()));
+        fields.put("zustand-beanstandung",    boolToCheckbox(dto.getZustandBeanstandung()));
+
+        // ── Ownership ──────────────────────────────────────────────────────
+        fields.put("im-namen-des-eigentuemers", boolToCheckbox(dto.getImNamensDesEigentuemers()));
+        fields.put("an-den-kaeufer",            boolToCheckbox(dto.getAnDenKaeufer()));
+        fields.put("in-vertretung",             boolToCheckbox(dto.getInVertretung()));
+
+        // ── Financial ──────────────────────────────────────────────────────
+        fields.put("vorausvergutete-kosten-betrag", formatPrice(dto.getVorausverguteteKostenBetrag()));
+        fields.put("iban-verkaeufer",               safe(dto.getIbanVerkaeufer()));
+
+        // ── Utility Meters ─────────────────────────────────────────────────
+        fields.put("gas-zahlernummer",      safe(dto.getGasZahlernummer()));
+        fields.put("gas-zahlerstand",       safe(dto.getGasZahlerstand()));
+
+        fields.put("wasser-zahlernummer",   safe(dto.getWasserZahlernummer()));
+        fields.put("wasser-zahlerstand",    safe(dto.getWasserZahlerstand()));
+
+        fields.put("strom-zahlernummer",    safe(dto.getStromZahlernummer()));
+        fields.put("strom-zahlerstand",     safe(dto.getStromZahlerstand()));
+
+        fields.put("vierter-zahler-zahlernummer", safe(dto.getVierterZahlerZahlernummer()));
+        fields.put("vierter-zahler-zahlerstand",  safe(dto.getVierterZahlerZahlerstand()));
+
+        // ── Signature ──────────────────────────────────────────────────────
+        fields.put("datum-unterschrift", safe(dto.getDatumUnterschrift()));
+
+        Map<String, byte[]> signatures = new LinkedHashMap<>();
+        if (dto.getUebergeberSignatureBase64() != null) {
+            signatures.put("unterschrift-uebergeber", decodeBase64(dto.getUebergeberSignatureBase64()));
+        }
+        if (dto.getUebernehmERSignatureBase64() != null) {
+            signatures.put("unterschrift-uebernehmer", decodeBase64(dto.getUebernehmERSignatureBase64()));
+        }
+
+        return pdfFormFiller.fill(UBERGABEPROTOKOLL_TEMPLATE, fields, signatures);
     }
 
     // ── Shared helpers ────────────────────────────────────────────────────────

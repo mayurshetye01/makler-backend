@@ -1,18 +1,19 @@
 package com.realestate.v1.dto;
 
+import com.realestate.v1.enums.DocumentStatus;
 import lombok.Data;
 
-import com.realestate.v1.enums.DocumentStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Single DTO for Document (Kaufabsichtserklärung) — used for both request and response.
+ * DTO for Kaufabsichtserklärung document.
+ * Used for both request and response.
  * Server-only fields (id, propertyAddress, status, createdAt) are null on inbound requests.
  */
 @Data
-public class DocumentDto {
+public class KaufabsichtserklaerungDto {
 
     // ── Server-assigned (null on request) ────────────────────────────────
     private Long id;
@@ -22,16 +23,18 @@ public class DocumentDto {
 
     // ── Required on request ───────────────────────────────────────────────
     private Long propertyId;
+
+    // ── Buyer contact ──────────────────────────────────────────────────────
     private String buyerName;
     private String buyerEmail;
 
-    // ── Buyer address ─────────────────────────────────────────────────────
+    // ── Buyer address ──────────────────────────────────────────────────────
     private String buyerStrasse;
     private String buyerHausnummer;
     private String buyerPlz;
     private String buyerOrt;
 
-    // ── Pricing & reservation ─────────────────────────────────────────────
+    // ── Pricing & reservation ──────────────────────────────────────────────
     private BigDecimal kaufpreis;
     private BigDecimal reservierungsgebuehr;
     private String gebuehrInWorten;
