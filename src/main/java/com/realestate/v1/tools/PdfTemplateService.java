@@ -202,7 +202,12 @@ public class PdfTemplateService {
         fields.put("vierter-zahler-zahlerstand",  safe(dto.getVierterZahlerZahlerstand()));
 
         // ── Signature ──────────────────────────────────────────────────────
-        fields.put("datum-unterschrift", safe(dto.getDatumUnterschrift()));
+        // Populate current date if not provided
+        String datumUnterschrift = dto.getDatumUnterschrift();
+        if (datumUnterschrift == null || datumUnterschrift.trim().isEmpty()) {
+            datumUnterschrift = dtf.format(Instant.now());
+        }
+        fields.put("datum-unterschrift", safe(datumUnterschrift));
 
         Map<String, byte[]> signatures = new LinkedHashMap<>();
         if (dto.getUebergeberSignatureBase64() != null) {
