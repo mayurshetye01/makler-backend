@@ -68,14 +68,17 @@ public class Property {
     /** Anzahl Eigentümer */
     private Integer anzahlEigentuemer;
 
+    /** Land */
+    private String land;
+
     /** Verwaltung */
     private String verwaltung;
 
     /** Wurde die Immobilie bereits auf dem Markt angeboten? */
     private String wurdedieimmobilie;
 
-    /** Liegt bereits ein Energieausweis vor? */
-    private String liegtbereits;
+    /** Gewerbliche Nutzung (1 = ja, 0 = nein) */
+    private Integer gewerblicheNutzung;
 
     // ── Pricing ───────────────────────────────────────────────────────────
     /** Preisvorstellung des Eigentümers */
@@ -98,11 +101,14 @@ public class Property {
     /** Objektart (e.g. Wohnung, Haus, Grundstück) */
     private String objektart;
 
+    /** Objekttyp (sub-type, e.g. ladenlokal, kaufhaus) */
+    private String objekttyp;
+
     /** Baujahr */
     private Integer baujahr;
 
-    /** Wohnfläche m² */
-    private Double wohnflache;
+    /** Gesamtfläche m² */
+    private Double gesamtflache;
 
     /** Anzahl Zimmer */
     private Double anzahizimmer;
@@ -110,14 +116,14 @@ public class Property {
     /** Nutzfläche m² */
     private Double nutzflache;
 
+    /** Teilbar ab m² */
+    private Double teilbarAb;
+
     /** Denkmalschutz (ja/nein/free text) */
     private String denkmalschutz;
 
     /** Nutzungsart */
     private String nutzungsart;
-
-    /** Grundstücksgröße m² */
-    private Double grundstuckgrosse;
 
     /** Bezug möglich ab */
     private String bezugmoglichab;
@@ -127,7 +133,7 @@ public class Property {
     private String aussenfassade;
     private String warmedammung;
     private String baustil;
-    private String keller;
+    private String unterkellert;
 
     // ── Condition ─────────────────────────────────────────────────────────
     private String zustand;
@@ -167,6 +173,11 @@ public class Property {
     // ── Heating & energy ─────────────────────────────────────────────────
     private String heizung;
     private String warmwasserversorgung;
+    private String energieausweis;
+    private String energieausweisgueltigbis;
+    private Integer baujahrEnergieausweis;
+    private String wesentlicherEnergietraeger;
+    private String energieeffizienzklasse;
 
     // ── Interior ──────────────────────────────────────────────────────────
     private String badmitfenster;
@@ -180,6 +191,8 @@ public class Property {
 
     private String innenturen;
     private String kuchemitfenster;
+    private Integer wintergarten;
+    private Integer warmwasserEnthalten;
 
     // ── Accessibility ─────────────────────────────────────────────────────
     private String betreuteswohnen;

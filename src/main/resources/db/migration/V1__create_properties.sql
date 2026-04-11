@@ -15,6 +15,7 @@ CREATE TABLE properties (
     hausnummer           VARCHAR(50),
     plz                  VARCHAR(20),
     ort                  VARCHAR(400),
+    land                 VARCHAR(400),
     adresseobjekt        VARCHAR(400) GENERATED ALWAYS AS (
                              TRIM(COALESCE(strasse,'') || ' ' || COALESCE(hausnummer,'') || ', ' || COALESCE(plz,'') || ' ' || COALESCE(ort,''))
                          ) STORED,
@@ -23,7 +24,7 @@ CREATE TABLE properties (
     anzahl_eigentuemer   INTEGER,
     verwaltung           VARCHAR(400),
     wurdedieimmobilie    VARCHAR(400),
-    liegtbereits         VARCHAR(400),
+    gewerbliche_nutzung  INTEGER,
 
     -- Pricing
     preisvorstellung     NUMERIC(12, 2),
@@ -33,13 +34,14 @@ CREATE TABLE properties (
 
     -- Object type & basic facts
     objektart            VARCHAR(400),
+    objekttyp            VARCHAR(400),
     baujahr              INTEGER,
-    wohnflache           DOUBLE PRECISION,
+    gesamtflache         DOUBLE PRECISION,
     anzahizimmer         DOUBLE PRECISION,
     nutzflache           DOUBLE PRECISION,
+    teilbar_ab           DOUBLE PRECISION,
     denkmalschutz        VARCHAR(400),
     nutzungsart          VARCHAR(400),
-    grundstuckgrosse     DOUBLE PRECISION,
     bezugmoglichab       VARCHAR(400),
 
     -- Construction
@@ -47,7 +49,7 @@ CREATE TABLE properties (
     aussenfassade        VARCHAR(400),
     warmedammung         VARCHAR(400),
     baustil              VARCHAR(400),
-    keller               VARCHAR(400),
+    unterkellert         VARCHAR(10),
 
     -- Condition
     zustand              VARCHAR(400),
@@ -67,6 +69,11 @@ CREATE TABLE properties (
     -- Heating & energy
     heizung              VARCHAR(400),
     warmwasserversorgung VARCHAR(400),
+    energieausweis              VARCHAR(400),
+    energieausweis_gueltig_bis  VARCHAR(400),
+    baujahr_energieausweis      INTEGER,
+    wesentlicher_energietraeger VARCHAR(400),
+    energieeffizienzklasse      VARCHAR(10),
 
     -- Interior
     badmitfenster        VARCHAR(400),
@@ -77,6 +84,8 @@ CREATE TABLE properties (
     fenster              TEXT,
     innenturen           VARCHAR(400),
     kuchemitfenster      VARCHAR(400),
+    wintergarten         INTEGER,
+    warmwasser_enthalten INTEGER,
 
     -- Accessibility
     betreuteswohnen      VARCHAR(400),
@@ -99,4 +108,3 @@ CREATE TABLE properties (
     created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
