@@ -216,7 +216,7 @@ public class OnOfficeClient {
         putIfNotNull(data, "gewerbliche_nutzung",        property.getGewerblicheNutzung());
 
         // Pending status: estate is created but not yet published/active
-        data.put("schaufensterTv_veroeffentlichen", false);
+        data.put("status", 2);   // Inactive status
 
         return data;
     }
