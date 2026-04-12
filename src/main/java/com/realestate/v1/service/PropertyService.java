@@ -38,7 +38,6 @@ public class PropertyService {
         property.setStatus(PropertyStatus.DRAFT);
         property = propertyRepository.save(property);
         log.info("Property saved locally with id={}", property.getId());
-        property = attemptOnOfficeSync(property);
         return propertyMapper.toDto(property);
     }
 
@@ -63,7 +62,11 @@ public class PropertyService {
     }
 
     public PropertyDto syncToOnOffice(Long id) {
-        return propertyMapper.toDto(attemptOnOfficeSync(findById(id)));
+        Property property = findById(id);
+        if(!PropertyStatus.DRAFT.equals(property.getStatus())) {
+            throw new OnOfficeException("Only properties with status DRAFT can be synced. Current status: " + property.getStatus());
+        }
+        return propertyMapper.toDto(attemptOnOfficeSync(property));
     }
 
     public void deleteProperty(Long id) {
