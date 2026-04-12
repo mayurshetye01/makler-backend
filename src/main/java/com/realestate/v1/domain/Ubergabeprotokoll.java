@@ -39,7 +39,6 @@ public class Ubergabeprotokoll {
     @CreationTimestamp
     private Instant createdAt;
 
-    /** Recipient email address for sending the PDF */
     private String recipientEmail;
 
     // ── Basic Information ──────────────────────────────────────────────────

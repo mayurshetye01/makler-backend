@@ -8,13 +8,12 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
- * Mirrors the fields from the Objekterfassung WordPress form at
- * https://traumimmobilien-projekt.de/objekterfassung/
- *
- * Field names intentionally match the HTML form's name= attributes so that
- * the mapping to onOffice and to the PDF template is unambiguous.
+ * Represents a real-estate property captured via the Objekterfassung form.
+ * Fields whose names match an onOffice API key (camelCase of its snake_case key)
+ * are synced to onOffice on publish. Internal-only fields are never sent.
  */
 @Entity
 @Table(name = "properties")
@@ -29,194 +28,128 @@ public class Property {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // ── Internal / agent fields ───────────────────────────────────────────
-    /** Termin (appointment date string, free text) */
+    // ── Internal / agent fields (not synced to onOffice) ─────────────────
     private String termin;
-
-    /** Immobilienberater — the agent's name */
     private String immobilienberater;
+    private String verwaltung;
+    private Boolean bereitsVermarktet;
+    private String fototerminAbsprache;
 
-    /** Herkunft / Tippgeber — lead source */
-    private String herkunft;
+    // ── Owner contact (not synced to onOffice — stored as a separate Contact) ─
+    private String eigentuemer;
+    private String telefon;
+    private String email;
+    private Integer anzahlEigentuemer;
 
-    // ── Owner contact ─────────────────────────────────────────────────────
-    /** Name des Eigentümers / Kontaktperson */
-    private String name1;
-
-    /** Straße des Objekts */
+    // ── Address (onOffice-mapped) ──────────────────────────────────────────
     private String strasse;
-
-    /** Hausnummer */
     private String hausnummer;
-
-    /** Postleitzahl */
     private String plz;
-
-    /** Ort */
     private String ort;
+    private String land;
 
-    /** Adresse des Objekts — generated column (read-only) */
     @Column(nullable = false, insertable = false, updatable = false)
     private String adresseobjekt;
 
-    /** Telefon Privat */
-    private String telefon1;
+    // ── Object classification (onOffice-mapped) ───────────────────────────
+    private String objektart;
+    private String objekttyp;
+    private String nutzungsart;
+    private Boolean gewerblicheNutzung;
+    private Boolean denkmalgeschuetzt;
+    private String immobilienherkunft;
+    private String verfuegbarAb;
 
-    /** E-Mail des Eigentümers */
-    private String email;
-
-    /** Anzahl Eigentümer */
-    private Integer anzahlEigentuemer;
-
-    /** Land */
-    private String land;
-
-    /** Verwaltung */
-    private String verwaltung;
-
-    /** Wurde die Immobilie bereits auf dem Markt angeboten? */
-    private String wurdedieimmobilie;
-
-    /** Gewerbliche Nutzung (1 = ja, 0 = nein) */
-    private Integer gewerblicheNutzung;
-
-    // ── Pricing ───────────────────────────────────────────────────────────
-    /** Preisvorstellung des Eigentümers */
+    // ── Pricing (onOffice-mapped) ──────────────────────────────────────────
     @Column(precision = 12, scale = 2)
-    private BigDecimal preisvorstellung;
+    private BigDecimal kaufpreis;
 
-    /** Preis inkl. Stellplatz */
-    @Column(precision = 12, scale = 2)
-    private BigDecimal stellplatz;
-
-    /** Preis inkl. Einbauküche */
-    @Column(precision = 12, scale = 2)
-    private BigDecimal einbaukuche;
-
-    /** Hausgeld / monthly property fee */
     @Column(precision = 12, scale = 2)
     private BigDecimal hausgeld;
 
-    // ── Object type & basic facts ─────────────────────────────────────────
-    /** Objektart (e.g. Wohnung, Haus, Grundstück) */
-    private String objektart;
+    // ── Pricing add-ons (internal) ────────────────────────────────────────
+    @Column(precision = 12, scale = 2)
+    private BigDecimal preisInklStellplatz;
 
-    /** Objekttyp (sub-type, e.g. ladenlokal, kaufhaus) */
-    private String objekttyp;
+    @Column(precision = 12, scale = 2)
+    private BigDecimal preisInklEinbaukueche;
 
-    /** Baujahr */
-    private Integer baujahr;
-
-    /** Gesamtfläche m² */
-    private Double gesamtflache;
-
-    /** Anzahl Zimmer */
-    private Double anzahizimmer;
-
-    /** Nutzfläche m² */
-    private Double nutzflache;
-
-    /** Teilbar ab m² */
+    // ── Areas & dimensions (onOffice-mapped) ──────────────────────────────
+    private Double gesamtflaeche;
+    private Double wohnflaeche;
+    private Double nutzflaeche;
+    private Double anzahlZimmer;
+    private Integer anzahlSchlafzimmer;
+    private Integer anzahlBadezimmer;
+    private Integer anzahlSepWc;
+    private Integer anzahlBalkone;
+    private Integer anzahlTerrassen;
+    private Integer anzahlWohneinheiten;
     private Double teilbarAb;
+    private Integer etage;
+    private Integer etagenZahl;
 
-    /** Denkmalschutz (ja/nein/free text) */
-    private String denkmalschutz;
-
-    /** Nutzungsart */
-    private String nutzungsart;
-
-    /** Bezug möglich ab */
-    private String bezugmoglichab;
-
-    // ── Construction ──────────────────────────────────────────────────────
+    // ── Building & condition (onOffice-mapped) ────────────────────────────
+    private Integer baujahr;
     private String bauweise;
-    private String aussenfassade;
-    private String warmedammung;
     private String baustil;
-    private String unterkellert;
-
-    // ── Condition ─────────────────────────────────────────────────────────
     private String zustand;
-
-    /** Elektrik aus Baujahr */
+    private String aussenfassade;
+    private String waermedaemmung;
+    private String unterkellert;
     private Integer elektrikausbaujahr;
 
-    // ── Unit details ──────────────────────────────────────────────────────
-    /** Balkon Anzahl */
-    private Integer balkonanzahl;
-
-    /** FI-Schalter */
-    private String fischalter;
-
-    /** Etage der Einheit */
-    private Integer etage;
-
-    /** Etagenzahl gesamt */
-    private Integer etagenzahigesamt;
-
-    /** Anzahl Wohneinheiten gesamt */
-    private Integer anzahiwohneinheiten;
-
-
-    /** Personenaufzug */
-    private String personenuafzug;
-
-    /** Garage */
+    // ── Unit features (onOffice-mapped) ───────────────────────────────────
+    private Boolean balkon;
+    private Boolean terrasse;
+    private Boolean sauna;
+    private Boolean kamin;
+    private Boolean wintergarten;
+    private Boolean warmwasserEnthalten;
+    private Boolean kabelSatTv;
+    private String fahrstuhl;
     private String garage;
+    private String gemeinschaftlicheNutzung;
+    private Boolean erbbaurecht;
+    private String fiSchalter;
 
-    /** Gemeinschaftliche Nutzung */
-    private String gemeinschaftliche;
-
-    /** Erbbaurecht */
-    private String erbbaurecht;
-
-    // ── Heating & energy ─────────────────────────────────────────────────
-    private String heizung;
-    private String warmwasserversorgung;
-    private String energieausweis;
-    private String energieausweisGueltigBis;
-    private Integer baujahrEnergieausweis;
-    private String wesentlicherEnergietraeger;
-    private String energieeffizienzklasse;
-
-    // ── Interior ──────────────────────────────────────────────────────────
-    private String badmitfenster;
-    private Integer anzahlbadezimmer;
-    private String wc;
-    private String aussenstellplatz;
+    // ── Interior (onOffice-mapped) ────────────────────────────────────────
     private String boden;
 
     @Column(columnDefinition = "TEXT")
     private String fenster;
 
+    private Boolean badmitfenster;
+    private Boolean kuchemitfenster;
+    private String wc;
+    private String aussenstellplatz;
     private String innenturen;
-    private String kuchemitfenster;
-    private Integer wintergarten;
-    private Integer warmwasserEnthalten;
+    private String warmwasserversorgung;
 
-    // ── Accessibility ─────────────────────────────────────────────────────
-    private String betreuteswohnen;
-    private String rollstuhlgerecht;
-    private String kabelanschluss;
-    private String glasfaser;
+    // ── Accessibility (onOffice-mapped) ───────────────────────────────────
+    private Boolean rollstuhlgerecht;
+    private Boolean betreuteswohnen;
+    private Boolean kabelanschluss;
+    private Boolean glasfaser;
 
-    // ── Location ──────────────────────────────────────────────────────────
+    // ── Heating & energy (onOffice-mapped) ────────────────────────────────
+    private String heizungsart;
+    private Double endenergiebedarf;
+    private String energieausweistyp;
+    private LocalDate energieausweisGueltigBis;
+    private Integer energieausweisBaujahr;
+    private String energietraeger;
+    private String energyClass;
+
+    // ── Location (onOffice-mapped) ────────────────────────────────────────
     private String lage;
 
     @Column(columnDefinition = "TEXT")
     private String infrastruktur;
 
     private String verkehr;
-
-    /** Fahrminuten bis zur nächsten Autobahnauffahrt */
     private Integer autobahnauffahrt;
-
-    /** Fußminuten bis zum nächsten ÖPNV-Haltestelle */
     private Integer haltestelle;
-
-    /** Absprache mit Ihnen / dem Mieter für Fotos */
-    @Column(columnDefinition = "TEXT")
-    private String absprachemitihnen;
 
     // ── Workflow ──────────────────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
@@ -224,7 +157,6 @@ public class Property {
     @Builder.Default
     private PropertyStatus status = PropertyStatus.DRAFT;
 
-    /** External ID assigned by onOffice after a successful sync */
     private String onOfficeId;
 
     @CreationTimestamp

@@ -2,109 +2,123 @@
 -- Mirrors com.realestate.v1.domain.Property
 
 CREATE TABLE properties (
-    id                   BIGSERIAL PRIMARY KEY,
+    id                        BIGSERIAL PRIMARY KEY,
 
-    -- Agent / appointment
-    termin               VARCHAR(400),
-    immobilienberater    VARCHAR(400),
-    herkunft             VARCHAR(400),
+    -- Internal / agent fields
+    termin                    VARCHAR(400),
+    immobilienberater         VARCHAR(400),
+    verwaltung                VARCHAR(400),
+    bereits_vermarktet        BOOLEAN,
+    fototermin_absprache      TEXT,
 
     -- Owner contact
-    name1                VARCHAR(400),
-    strasse              VARCHAR(400),
-    hausnummer           VARCHAR(50),
-    plz                  VARCHAR(20),
-    ort                  VARCHAR(400),
-    land                 VARCHAR(400),
-    adresseobjekt        VARCHAR(400) GENERATED ALWAYS AS (
-                             TRIM(COALESCE(strasse,'') || ' ' || COALESCE(hausnummer,'') || ', ' || COALESCE(plz,'') || ' ' || COALESCE(ort,''))
-                         ) STORED,
-    telefon1             VARCHAR(400),
-    email                VARCHAR(400),
-    anzahl_eigentuemer   INTEGER,
-    verwaltung           VARCHAR(400),
-    wurdedieimmobilie    VARCHAR(400),
-    gewerbliche_nutzung  INTEGER,
+    eigentuemer               VARCHAR(400),
+    telefon                   VARCHAR(400),
+    email                     VARCHAR(400),
+    anzahl_eigentuemer        INTEGER,
 
-    -- Pricing
-    preisvorstellung     NUMERIC(12, 2),
-    stellplatz           NUMERIC(12, 2),
-    einbaukuche          NUMERIC(12, 2),
-    hausgeld             NUMERIC(12, 2),
+    -- Address
+    strasse                   VARCHAR(400),
+    hausnummer                VARCHAR(50),
+    plz                       VARCHAR(20),
+    ort                       VARCHAR(400),
+    land                      VARCHAR(400),
+    adresseobjekt             VARCHAR(400) GENERATED ALWAYS AS (
+                                  TRIM(COALESCE(strasse,'') || ' ' || COALESCE(hausnummer,'') || ', ' || COALESCE(plz,'') || ' ' || COALESCE(ort,''))
+                              ) STORED,
 
-    -- Object type & basic facts
-    objektart            VARCHAR(400),
-    objekttyp            VARCHAR(400),
-    baujahr              INTEGER,
-    gesamtflache         DOUBLE PRECISION,
-    anzahizimmer         DOUBLE PRECISION,
-    nutzflache           DOUBLE PRECISION,
-    teilbar_ab           DOUBLE PRECISION,
-    denkmalschutz        VARCHAR(400),
-    nutzungsart          VARCHAR(400),
-    bezugmoglichab       VARCHAR(400),
+    -- Object classification
+    objektart                 VARCHAR(400),
+    objekttyp                 VARCHAR(400),
+    nutzungsart               VARCHAR(400),
+    gewerbliche_nutzung       BOOLEAN,
+    denkmalgeschuetzt         BOOLEAN,
+    immobilienherkunft        VARCHAR(400),
+    verfuegbar_ab             VARCHAR(400),
 
-    -- Construction
-    bauweise             VARCHAR(400),
-    aussenfassade        VARCHAR(400),
-    warmedammung         VARCHAR(400),
-    baustil              VARCHAR(400),
-    unterkellert         VARCHAR(10),
+    -- Pricing (onOffice-mapped)
+    kaufpreis                 NUMERIC(12, 2),
+    hausgeld                  NUMERIC(12, 2),
 
-    -- Condition
-    zustand              VARCHAR(400),
-    elektrikausbaujahr   INTEGER,
+    -- Pricing add-ons (internal)
+    preis_inkl_stellplatz     NUMERIC(12, 2),
+    preis_inkl_einbaukueche   NUMERIC(12, 2),
 
-    -- Unit details
-    balkonanzahl         INTEGER,
-    fischalter           VARCHAR(400),
-    etage                INTEGER,
-    etagenzahigesamt     INTEGER,
-    anzahiwohneinheiten  INTEGER,
-    personenuafzug       VARCHAR(400),
-    garage               VARCHAR(400),
-    gemeinschaftliche    VARCHAR(400),
-    erbbaurecht          VARCHAR(400),
+    -- Areas & dimensions
+    gesamtflaeche             DOUBLE PRECISION,
+    wohnflaeche               DOUBLE PRECISION,
+    nutzflaeche               DOUBLE PRECISION,
+    anzahl_zimmer             DOUBLE PRECISION,
+    anzahl_schlafzimmer       INTEGER,
+    anzahl_badezimmer         INTEGER,
+    anzahl_sep_wc             INTEGER,
+    anzahl_balkone            INTEGER,
+    anzahl_terrassen          INTEGER,
+    anzahl_wohneinheiten      INTEGER,
+    teilbar_ab                DOUBLE PRECISION,
+    etage                     INTEGER,
+    etagen_zahl               INTEGER,
 
-    -- Heating & energy
-    heizung              VARCHAR(400),
-    warmwasserversorgung VARCHAR(400),
-    energieausweis              VARCHAR(400),
-    energieausweis_gueltig_bis  VARCHAR(400),
-    baujahr_energieausweis      INTEGER,
-    wesentlicher_energietraeger VARCHAR(400),
-    energieeffizienzklasse      VARCHAR(10),
+    -- Building & condition
+    baujahr                   INTEGER,
+    bauweise                  VARCHAR(400),
+    baustil                   VARCHAR(400),
+    zustand                   VARCHAR(400),
+    aussenfassade             VARCHAR(400),
+    waermedaemmung            VARCHAR(400),
+    unterkellert              VARCHAR(10),
+    elektrikausbaujahr        INTEGER,
+
+    -- Unit features
+    balkon                    BOOLEAN,
+    terrasse                  BOOLEAN,
+    sauna                     BOOLEAN,
+    kamin                     BOOLEAN,
+    wintergarten              BOOLEAN,
+    warmwasser_enthalten      BOOLEAN,
+    kabel_sat_tv              BOOLEAN,
+    fahrstuhl                 VARCHAR(400),
+    garage                    VARCHAR(400),
+    gemeinschaftliche_nutzung VARCHAR(400),
+    erbbaurecht               BOOLEAN,
+    fi_schalter               VARCHAR(400),
 
     -- Interior
-    badmitfenster        VARCHAR(400),
-    anzahlbadezimmer     INTEGER,
-    wc                   VARCHAR(400),
-    aussenstellplatz     VARCHAR(400),
-    boden                VARCHAR(400),
-    fenster              TEXT,
-    innenturen           VARCHAR(400),
-    kuchemitfenster      VARCHAR(400),
-    wintergarten         INTEGER,
-    warmwasser_enthalten INTEGER,
+    boden                     VARCHAR(400),
+    fenster                   TEXT,
+    badmitfenster             BOOLEAN,
+    kuchemitfenster           BOOLEAN,
+    wc                        VARCHAR(400),
+    aussenstellplatz          VARCHAR(400),
+    innenturen                VARCHAR(400),
+    warmwasserversorgung      VARCHAR(400),
 
     -- Accessibility
-    betreuteswohnen      VARCHAR(400),
-    rollstuhlgerecht     VARCHAR(400),
-    kabelanschluss       VARCHAR(400),
-    glasfaser            VARCHAR(400),
+    rollstuhlgerecht          BOOLEAN,
+    betreuteswohnen           BOOLEAN,
+    kabelanschluss            BOOLEAN,
+    glasfaser                 BOOLEAN,
+
+    -- Heating & energy
+    heizungsart               VARCHAR(400),
+    endenergiebedarf          DOUBLE PRECISION,
+    energieausweistyp         VARCHAR(400),
+    energieausweis_gueltig_bis DATE,
+    energieausweis_baujahr    INTEGER,
+    energietraeger            VARCHAR(400),
+    energy_class              VARCHAR(10),
 
     -- Location
-    lage                 VARCHAR(400),
-    infrastruktur        TEXT,
-    verkehr              VARCHAR(400),
-    autobahnauffahrt     INTEGER,
-    haltestelle          INTEGER,
-    absprachemitihnen    TEXT,
+    lage                      VARCHAR(400),
+    infrastruktur             TEXT,
+    verkehr                   VARCHAR(400),
+    autobahnauffahrt          INTEGER,
+    haltestelle               INTEGER,
 
     -- Workflow
-    status               VARCHAR(50)  NOT NULL DEFAULT 'DRAFT',
-    on_office_id         VARCHAR(400),
+    status                    VARCHAR(50)  NOT NULL DEFAULT 'DRAFT',
+    on_office_id              VARCHAR(400),
 
-    created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at                TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at                TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

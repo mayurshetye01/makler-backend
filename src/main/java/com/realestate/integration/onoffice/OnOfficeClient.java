@@ -11,7 +11,10 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.*;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Client for the onOffice REST API (https://apidoc.onoffice.de).
@@ -56,10 +59,9 @@ public class OnOfficeClient {
 
         Map<String, Object> data = buildEstateData(property);
 
-        // TODO : Remove this temporary change. It is only for convenience while testing
         Map<String, Object> action = new LinkedHashMap<>();
-        action.put("actionid",    ACTION_MODIFY);
-        action.put("resourceid",  "247");
+        action.put("actionid",    ACTION_CREATE);
+        action.put("resourceid",  "");
         action.put("resourcetype", RESOURCE_ESTATE);
         action.put("identifier",  "");
         action.put("timestamp",   timestamp);
@@ -82,98 +84,16 @@ public class OnOfficeClient {
         return extractEstateId(response);
     }
 
-    /**
-     * Fetches field metadata (permitted values, labels, dependencies) from the
-     * onOffice Fields API for the given estate field names.
-     *
-     * @param fieldNames list of onOffice estate field names (e.g. "objektart", "objekttyp")
-     * @return raw response map containing field metadata with permittedvalues and dependencies
-     */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> getFieldsMeta(List<String> fieldNames) {
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new OnOfficeException("onOffice API key not configured");
-        }
-
-        long timestamp = Instant.now().getEpochSecond();
-        String hmac = computeHmac(timestamp, RESOURCE_FIELDS, ACTION_GET);
-
-        Map<String, Object> parameters = new LinkedHashMap<>();
-        parameters.put("labels", true);
-        parameters.put("language", "DEU");
-        parameters.put("modules", List.of("estate"));
-        if(fieldNames != null &&  !fieldNames.isEmpty())
-            parameters.put("fieldList", fieldNames);
-        parameters.put("showfielddependencies", false);
-
-        Map<String, Object> action = new LinkedHashMap<>();
-        action.put("actionid",     ACTION_GET);
-        action.put("resourceid",   "");
-        action.put("resourcetype", RESOURCE_FIELDS);
-        action.put("identifier",   "");
-        action.put("timestamp",    timestamp);
-        action.put("hmac",         hmac);
-        action.put("hmac_version", "2");
-        action.put("parameters",   parameters);
-
-        Map<String, Object> requestBody = Map.of(
-                "token",   apiKey,
-                "request", Map.of("actions", List.of(action))
-        );
-
-        Map<String, Object> response = restClient.post()
-                .uri(baseUrl)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(requestBody)
-                .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
-
-        return extractFieldsData(response);
-    }
-
-
-    /**
-     * Extracts the fields data from an onOffice fields API response.
-     * Returns a map of fieldName → { type, permittedvalues, label, dependencies, ... }
-     */
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> extractFieldsData(Map<String, Object> response) {
-        try {
-            Map<String, Object> responseMap = (Map<String, Object>) response.get("response");
-            List<Map<String, Object>> results = (List<Map<String, Object>>) responseMap.get("results");
-            Map<String, Object> result = results.get(0);
-
-            Map<String, Object> status = (Map<String, Object>) result.get("status");
-            int errorCode = ((Number) status.get("errorcode")).intValue();
-            if (errorCode != 0) {
-                throw new OnOfficeException("onOffice Fields API error " + errorCode + ": " + status.get("message"));
-            }
-
-            Map<String, Object> data = (Map<String, Object>) result.get("data");
-            List<Map<String, Object>> records = (List<Map<String, Object>>) data.get("records");
-
-            // Merge all records' elements into a single map
-            Map<String, Object> allFields = new LinkedHashMap<>();
-            for (Map<String, Object> record : records) {
-                Map<String, Object> elements = (Map<String, Object>) record.get("elements");
-                if (elements != null) {
-                    allFields.putAll(elements);
-                }
-            }
-            return allFields;
-        } catch (OnOfficeException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new OnOfficeException("Failed to parse onOffice fields response", e);
-        }
-    }
-
     private Map<String, Object> buildEstateData(Property property) {
         Map<String, Object> data = new LinkedHashMap<>();
 
         // ── Object type & usage ────────────────────────────────────────────
         putIfNotNull(data, "objektart",                  property.getObjektart());
         putIfNotNull(data, "nutzungsart",                property.getNutzungsart());
+        putIfNotNull(data, "gewerbliche_nutzung",        property.getGewerblicheNutzung());
+        putIfNotNull(data, "denkmalgeschuetzt",          property.getDenkmalgeschuetzt());
+        putIfNotNull(data, "immobilienherkunft",         property.getImmobilienherkunft());
+        putIfNotNull(data, "verfuegbar_ab",              property.getVerfuegbarAb());
 
         // ── Address ────────────────────────────────────────────────────────
         putIfNotNull(data, "land",                       property.getLand());
@@ -183,39 +103,50 @@ public class OnOfficeClient {
         putIfNotNull(data, "ort",                        property.getOrt());
         putIfNotNull(data, "lage",                       property.getLage());
 
-        // ── Areas & rooms ──────────────────────────────────────────────────
-        putIfNotNull(data, "gesamtflaeche",              property.getGesamtflache());
-        putIfNotNull(data, "nutzflaeche",                property.getNutzflache());
-        putIfNotNull(data, "anzahl_zimmer",              property.getAnzahizimmer());
-        putIfNotNull(data, "anzahl_badezimmer",          property.getAnzahlbadezimmer());
-        putIfNotNull(data, "anzahl_balkone",             property.getBalkonanzahl());
-        putIfNotNull(data, "anzahl_wohneinheiten",       property.getAnzahiwohneinheiten());
+        // ── Areas & dimensions ─────────────────────────────────────────────
+        putIfNotNull(data, "gesamtflaeche",              property.getGesamtflaeche());
+        putIfNotNull(data, "wohnflaeche",                property.getWohnflaeche());
+        putIfNotNull(data, "nutzflaeche",                property.getNutzflaeche());
+        putIfNotNull(data, "anzahl_zimmer",              property.getAnzahlZimmer());
+        putIfNotNull(data, "anzahl_schlafzimmer",        property.getAnzahlSchlafzimmer());
+        putIfNotNull(data, "anzahl_badezimmer",          property.getAnzahlBadezimmer());
+        putIfNotNull(data, "anzahl_sep_wc",              property.getAnzahlSepWc());
+        putIfNotNull(data, "anzahl_balkone",             property.getAnzahlBalkone());
+        putIfNotNull(data, "anzahl_terrassen",           property.getAnzahlTerrassen());
+        putIfNotNull(data, "anzahl_wohneinheiten",       property.getAnzahlWohneinheiten());
         putIfNotNull(data, "teilbar_ab",                 property.getTeilbarAb());
-
-        // ── Building ───────────────────────────────────────────────────────
-        putIfNotNull(data, "baujahr",                    property.getBaujahr());
         putIfNotNull(data, "etage",                      property.getEtage());
-        putIfNotNull(data, "etagen_zahl",                property.getEtagenzahigesamt());
+        putIfNotNull(data, "etagen_zahl",                property.getEtagenZahl());
+
+        // ── Building & condition ────────────────────────────────────────────
+        putIfNotNull(data, "baujahr",                    property.getBaujahr());
         putIfNotNull(data, "zustand",                    property.getZustand());
         putIfNotNull(data, "unterkellert",               property.getUnterkellert());
         putIfNotNull(data, "boden",                      property.getBoden());
-        putIfNotNull(data, "denkmalgeschuetzt",          property.getDenkmalschutz());
         putIfNotNull(data, "wintergarten",               property.getWintergarten());
 
+        // ── Unit features ──────────────────────────────────────────────────
+        putIfNotNull(data, "fahrstuhl",                  property.getFahrstuhl());
+        putIfNotNull(data, "kabel_sat_tv",               property.getKabelSatTv());
+        putIfNotNull(data, "balkon",                     property.getBalkon());
+        putIfNotNull(data, "terrasse",                   property.getTerrasse());
+        putIfNotNull(data, "sauna",                      property.getSauna());
+        putIfNotNull(data, "kamin",                      property.getKamin());
+
         // ── Pricing ────────────────────────────────────────────────────────
-        putIfNotNull(data, "kaufpreis",                  property.getPreisvorstellung());
+        putIfNotNull(data, "kaufpreis",                  property.getKaufpreis());
         putIfNotNull(data, "hausgeld",                   property.getHausgeld());
 
-        // ── Energy ─────────────────────────────────────────────────────────
-        putIfNotNull(data, "energieausweistyp",          property.getEnergieausweis());
+        // ── Heating & energy ───────────────────────────────────────────────
+        putIfNotNull(data, "heizungsart",                property.getHeizungsart());
+        putIfNotNull(data, "endenergiebedarf",           property.getEndenergiebedarf());
+        putIfNotNull(data, "energieausweistyp",          property.getEnergieausweistyp());
         putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis());
-        putIfNotNull(data, "energieausweisBaujahr",      property.getBaujahrEnergieausweis());
-        putIfNotNull(data, "energietraeger",             property.getWesentlicherEnergietraeger());
-        putIfNotNull(data, "energyClass",                property.getEnergieeffizienzklasse());
+        putIfNotNull(data, "energieausweisBaujahr",      property.getEnergieausweisBaujahr());
+        putIfNotNull(data, "energietraeger",             property.getEnergietraeger());
+        putIfNotNull(data, "energyClass",                property.getEnergyClass());
         putIfNotNull(data, "warmwasserEnthalten",        property.getWarmwasserEnthalten());
 
-        // ── Usage ──────────────────────────────────────────────────────────
-        putIfNotNull(data, "gewerbliche_nutzung",        property.getGewerblicheNutzung());
 
         // Pending status: estate is created but not yet published/active
         data.put("status", 2);   // Inactive status

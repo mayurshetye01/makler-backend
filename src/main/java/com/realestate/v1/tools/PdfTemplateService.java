@@ -107,8 +107,8 @@ public class PdfTemplateService {
         String objektArt     = dto.getObjektArt()     != null ? dto.getObjektArt()
                 : (property != null ? safe(property.getObjektart()) : "");
         String verkaufspreis = dto.getObjektVerkaufspreis() != null ? dto.getObjektVerkaufspreis()
-                : (property != null && property.getPreisvorstellung() != null
-                   ? property.getPreisvorstellung().toPlainString() : "");
+                : (property != null && property.getKaufpreis() != null
+                   ? property.getKaufpreis().toPlainString() : "");
 
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("name-firma",                        safe(dto.getVerkaeuferNameFirma()));
