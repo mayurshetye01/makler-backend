@@ -174,7 +174,7 @@ public class Property {
     private String heizung;
     private String warmwasserversorgung;
     private String energieausweis;
-    private String energieausweisgueltigbis;
+    private String energieausweisGueltigBis;
     private Integer baujahrEnergieausweis;
     private String wesentlicherEnergietraeger;
     private String energieeffizienzklasse;

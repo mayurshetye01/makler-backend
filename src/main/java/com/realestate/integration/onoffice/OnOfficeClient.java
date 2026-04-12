@@ -98,7 +98,7 @@ public class OnOfficeClient {
         putIfNotNull(data, "teilbar_ab",                 property.getTeilbarAb());
         putIfNotNull(data, "unterkellert",               property.getUnterkellert());
         putIfNotNull(data, "energieausweis",             property.getEnergieausweis());
-        putIfNotNull(data, "energieausweisgueltigbis",   property.getEnergieausweisgueltigbis());
+        putIfNotNull(data, "energieausweisgueltigbis",   property.getEnergieausweisGueltigBis());
         putIfNotNull(data, "baujahr_energieausweis",     property.getBaujahrEnergieausweis());
         putIfNotNull(data, "wesentlicheEnergietraeger",  property.getWesentlicherEnergietraeger());
         putIfNotNull(data, "energieeffizienzklasse",     property.getEnergieeffizienzklasse());
