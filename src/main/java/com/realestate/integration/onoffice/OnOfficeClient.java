@@ -169,33 +169,54 @@ public class OnOfficeClient {
     private Map<String, Object> buildEstateData(Property property) {
         Map<String, Object> data = new LinkedHashMap<>();
 
+        // ── Object type & usage ────────────────────────────────────────────
         putIfNotNull(data, "objektart",                  property.getObjektart());
-        putIfNotNull(data, "objekttyp",                  property.getObjekttyp());
         putIfNotNull(data, "nutzungsart",                property.getNutzungsart());
+
+        // ── Address ────────────────────────────────────────────────────────
         putIfNotNull(data, "land",                       property.getLand());
         putIfNotNull(data, "strasse",                    property.getStrasse());
         putIfNotNull(data, "hausnummer",                 property.getHausnummer());
         putIfNotNull(data, "plz",                        property.getPlz());
         putIfNotNull(data, "ort",                        property.getOrt());
+        putIfNotNull(data, "lage",                       property.getLage());
+
+        // ── Areas & rooms ──────────────────────────────────────────────────
         putIfNotNull(data, "gesamtflaeche",              property.getGesamtflache());
+        putIfNotNull(data, "nutzflaeche",                property.getNutzflache());
         putIfNotNull(data, "anzahl_zimmer",              property.getAnzahizimmer());
         putIfNotNull(data, "anzahl_badezimmer",          property.getAnzahlbadezimmer());
-        putIfNotNull(data, "baujahr",                    property.getBaujahr());
-        putIfNotNull(data, "kaufpreis",                  property.getPreisvorstellung());
-        putIfNotNull(data, "nutzflaeche",                property.getNutzflache());
+        putIfNotNull(data, "anzahl_balkone",             property.getBalkonanzahl());
+        putIfNotNull(data, "anzahl_wohneinheiten",       property.getAnzahiwohneinheiten());
         putIfNotNull(data, "teilbar_ab",                 property.getTeilbarAb());
+
+        // ── Building ───────────────────────────────────────────────────────
+        putIfNotNull(data, "baujahr",                    property.getBaujahr());
+        putIfNotNull(data, "etage",                      property.getEtage());
+        putIfNotNull(data, "etagen_zahl",                property.getEtagenzahigesamt());
+        putIfNotNull(data, "zustand",                    property.getZustand());
         putIfNotNull(data, "unterkellert",               property.getUnterkellert());
-        putIfNotNull(data, "energieausweis",             property.getEnergieausweis());
-        putIfNotNull(data, "energieausweisgueltigbis",   property.getEnergieausweisGueltigBis());
-        putIfNotNull(data, "baujahr_energieausweis",     property.getBaujahrEnergieausweis());
-        putIfNotNull(data, "wesentlicheEnergietraeger",  property.getWesentlicherEnergietraeger());
-        putIfNotNull(data, "energieeffizienzklasse",     property.getEnergieeffizienzklasse());
+        putIfNotNull(data, "boden",                      property.getBoden());
+        putIfNotNull(data, "denkmalgeschuetzt",          property.getDenkmalschutz());
         putIfNotNull(data, "wintergarten",               property.getWintergarten());
+
+        // ── Pricing ────────────────────────────────────────────────────────
+        putIfNotNull(data, "kaufpreis",                  property.getPreisvorstellung());
+        putIfNotNull(data, "hausgeld",                   property.getHausgeld());
+
+        // ── Energy ─────────────────────────────────────────────────────────
+        putIfNotNull(data, "energieausweistyp",          property.getEnergieausweis());
+        putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis());
+        putIfNotNull(data, "energieausweisBaujahr",      property.getBaujahrEnergieausweis());
+        putIfNotNull(data, "energietraeger",             property.getWesentlicherEnergietraeger());
+        putIfNotNull(data, "energyClass",                property.getEnergieeffizienzklasse());
         putIfNotNull(data, "warmwasserEnthalten",        property.getWarmwasserEnthalten());
-        putIfNotNull(data, "gewerblicheNutzung",         property.getGewerblicheNutzung());
+
+        // ── Usage ──────────────────────────────────────────────────────────
+        putIfNotNull(data, "gewerbliche_nutzung",        property.getGewerblicheNutzung());
 
         // Pending status: estate is created but not yet published/active
-        data.put("veroeffentlichen", false);
+        data.put("schaufensterTv_veroeffentlichen", false);
 
         return data;
     }
