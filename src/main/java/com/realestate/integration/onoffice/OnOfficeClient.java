@@ -19,8 +19,10 @@ import java.util.*;
 @Component
 public class OnOfficeClient {
 
-    private static final String ACTION_ID     = "urn:onoffice-de-ns:smart:2.5:smartml:action:create";
-    private static final String RESOURCE_TYPE = "estate";
+    private static final String ACTION_CREATE = "urn:onoffice-de-ns:smart:2.5:smartml:action:create";
+    private static final String ACTION_GET    = "urn:onoffice-de-ns:smart:2.5:smartml:action:get";
+    private static final String RESOURCE_ESTATE = "estate";
+    private static final String RESOURCE_FIELDS = "fields";
 
     private final String apiKey;
     private final String apiSecret;
@@ -49,14 +51,14 @@ public class OnOfficeClient {
         }
 
         long timestamp = Instant.now().getEpochSecond();
-        String hmac = computeHmac(timestamp);
+        String hmac = computeHmac(timestamp, RESOURCE_ESTATE, ACTION_CREATE);
 
         Map<String, Object> data = buildEstateData(property);
 
         Map<String, Object> action = new LinkedHashMap<>();
-        action.put("actionid",    ACTION_ID);
+        action.put("actionid",    ACTION_CREATE);
         action.put("resourceid",  "");
-        action.put("resourcetype", RESOURCE_TYPE);
+        action.put("resourcetype", RESOURCE_ESTATE);
         action.put("identifier",  "");
         action.put("timestamp",   timestamp);
         action.put("hmac",        hmac);
@@ -76,6 +78,92 @@ public class OnOfficeClient {
                 .body(new ParameterizedTypeReference<>() {});
 
         return extractEstateId(response);
+    }
+
+    /**
+     * Fetches field metadata (permitted values, labels, dependencies) from the
+     * onOffice Fields API for the given estate field names.
+     *
+     * @param fieldNames list of onOffice estate field names (e.g. "objektart", "objekttyp")
+     * @return raw response map containing field metadata with permittedvalues and dependencies
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getFieldsMeta(List<String> fieldNames) {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new OnOfficeException("onOffice API key not configured");
+        }
+
+        long timestamp = Instant.now().getEpochSecond();
+        String hmac = computeHmac(timestamp, RESOURCE_FIELDS, ACTION_GET);
+
+        Map<String, Object> parameters = new LinkedHashMap<>();
+        parameters.put("labels", true);
+        parameters.put("language", "DEU");
+        parameters.put("modules", List.of("estate"));
+        if(fieldNames != null &&  !fieldNames.isEmpty())
+            parameters.put("fieldList", fieldNames);
+        parameters.put("showfielddependencies", false);
+
+        Map<String, Object> action = new LinkedHashMap<>();
+        action.put("actionid",     ACTION_GET);
+        action.put("resourceid",   "");
+        action.put("resourcetype", RESOURCE_FIELDS);
+        action.put("identifier",   "");
+        action.put("timestamp",    timestamp);
+        action.put("hmac",         hmac);
+        action.put("hmac_version", "2");
+        action.put("parameters",   parameters);
+
+        Map<String, Object> requestBody = Map.of(
+                "token",   apiKey,
+                "request", Map.of("actions", List.of(action))
+        );
+
+        Map<String, Object> response = restClient.post()
+                .uri(baseUrl)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+
+        return extractFieldsData(response);
+    }
+
+
+    /**
+     * Extracts the fields data from an onOffice fields API response.
+     * Returns a map of fieldName → { type, permittedvalues, label, dependencies, ... }
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> extractFieldsData(Map<String, Object> response) {
+        try {
+            Map<String, Object> responseMap = (Map<String, Object>) response.get("response");
+            List<Map<String, Object>> results = (List<Map<String, Object>>) responseMap.get("results");
+            Map<String, Object> result = results.get(0);
+
+            Map<String, Object> status = (Map<String, Object>) result.get("status");
+            int errorCode = ((Number) status.get("errorcode")).intValue();
+            if (errorCode != 0) {
+                throw new OnOfficeException("onOffice Fields API error " + errorCode + ": " + status.get("message"));
+            }
+
+            Map<String, Object> data = (Map<String, Object>) result.get("data");
+            List<Map<String, Object>> records = (List<Map<String, Object>>) data.get("records");
+
+            // Merge all records' elements into a single map
+            Map<String, Object> allFields = new LinkedHashMap<>();
+            for (Map<String, Object> record : records) {
+                Map<String, Object> elements = (Map<String, Object>) record.get("elements");
+                if (elements != null) {
+                    allFields.putAll(elements);
+                }
+            }
+            return allFields;
+        } catch (OnOfficeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OnOfficeException("Failed to parse onOffice fields response", e);
+        }
     }
 
     private Map<String, Object> buildEstateData(Property property) {
@@ -119,9 +207,9 @@ public class OnOfficeClient {
     }
 
     /** HMAC-SHA256 of (timestamp + token + resourcetype + actionid), keyed with apiSecret, Base64-encoded. */
-    private String computeHmac(long timestamp) {
+    private String computeHmac(long timestamp, String resourceType, String actionId) {
         try {
-            String message = timestamp + apiKey + RESOURCE_TYPE + ACTION_ID;
+            String message = timestamp + apiKey + resourceType + actionId;
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(apiSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return Base64.getEncoder().encodeToString(mac.doFinal(message.getBytes(StandardCharsets.UTF_8)));
