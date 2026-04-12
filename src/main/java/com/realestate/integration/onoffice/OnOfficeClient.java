@@ -21,6 +21,7 @@ public class OnOfficeClient {
 
     private static final String ACTION_CREATE = "urn:onoffice-de-ns:smart:2.5:smartml:action:create";
     private static final String ACTION_GET    = "urn:onoffice-de-ns:smart:2.5:smartml:action:get";
+    private static final String ACTION_MODIFY    = "urn:onoffice-de-ns:smart:2.5:smartml:action:modify";
     private static final String RESOURCE_ESTATE = "estate";
     private static final String RESOURCE_FIELDS = "fields";
 
@@ -55,9 +56,10 @@ public class OnOfficeClient {
 
         Map<String, Object> data = buildEstateData(property);
 
+        // TODO : Remove this temporary change. It is only for convenience while testing
         Map<String, Object> action = new LinkedHashMap<>();
-        action.put("actionid",    ACTION_CREATE);
-        action.put("resourceid",  "");
+        action.put("actionid",    ACTION_MODIFY);
+        action.put("resourceid",  "247");
         action.put("resourcetype", RESOURCE_ESTATE);
         action.put("identifier",  "");
         action.put("timestamp",   timestamp);

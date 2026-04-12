@@ -63,9 +63,10 @@ public class PropertyService {
 
     public PropertyDto syncToOnOffice(Long id) {
         Property property = findById(id);
-        if(!PropertyStatus.DRAFT.equals(property.getStatus())) {
+        // TODO: Uncomment after testing
+        /*if(!PropertyStatus.DRAFT.equals(property.getStatus())) {
             throw new OnOfficeException("Only properties with status DRAFT can be synced. Current status: " + property.getStatus());
-        }
+        }*/
         return propertyMapper.toDto(attemptOnOfficeSync(property));
     }
 
