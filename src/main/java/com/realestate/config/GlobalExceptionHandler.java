@@ -1,5 +1,6 @@
 package com.realestate.config;
 
+import com.realestate.integration.onoffice.OnOfficeException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleIo(IOException ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("PDF-Fehler: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(OnOfficeException.class)
+    public ResponseEntity<String> handleOnOffice(OnOfficeException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("OnOffice Fehler: " + ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
