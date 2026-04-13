@@ -11,10 +11,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Client for the onOffice REST API (https://apidoc.onoffice.de).
@@ -36,11 +33,15 @@ public class OnOfficeClient {
     public OnOfficeClient(
             @Value("${onoffice.api.key:}") String apiKey,
             @Value("${onoffice.api.secret:}") String apiSecret,
-            @Value("${onoffice.base-url}") String baseUrl) {
+            @Value("${onoffice.base-url}") String baseUrl,
+            RestClient.Builder restClientBuilder) {
         this.apiKey     = apiKey;
         this.apiSecret  = apiSecret;
         this.baseUrl    = baseUrl;
-        this.restClient = RestClient.create();
+        // Use the Spring Boot auto-configured builder so that the shared
+        // ObjectMapper (with write-dates-as-timestamps=false, JavaTimeModule, etc.)
+        // is applied — RestClient.create() would produce a bare, unconfigured client.
+        this.restClient = restClientBuilder.build();
     }
 
     /**
@@ -126,7 +127,7 @@ public class OnOfficeClient {
         putIfNotNull(data, "wintergarten",               property.getWintergarten());
 
         // ── Unit features ──────────────────────────────────────────────────
-        putIfNotNull(data, "fahrstuhl",                  property.getFahrstuhl());
+        putIfNotNull(data, "fahrstuhl",                  List.of(property.getFahrstuhl()));
         putIfNotNull(data, "kabel_sat_tv",               property.getKabelSatTv());
         putIfNotNull(data, "balkon",                     property.getBalkon());
         putIfNotNull(data, "terrasse",                   property.getTerrasse());
@@ -138,10 +139,10 @@ public class OnOfficeClient {
         putIfNotNull(data, "hausgeld",                   property.getHausgeld());
 
         // ── Heating & energy ───────────────────────────────────────────────
-        putIfNotNull(data, "heizungsart",                property.getHeizungsart());
+        putIfNotNull(data, "heizungsart",                List.of(property.getHeizungsart()));
         putIfNotNull(data, "endenergiebedarf",           property.getEndenergiebedarf());
         putIfNotNull(data, "energieausweistyp",          property.getEnergieausweistyp());
-        putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis() != null ? property.getEnergieausweisGueltigBis().toString() : null);
+        putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis());
         putIfNotNull(data, "energieausweisBaujahr",      property.getEnergieausweisBaujahr());
         putIfNotNull(data, "energietraeger",             property.getEnergietraeger());
         putIfNotNull(data, "energyClass",                property.getEnergyClass());
