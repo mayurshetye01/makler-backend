@@ -130,8 +130,13 @@ public class OnOfficeClient {
         // ── Unit features ──────────────────────────────────────────────────
         putIfNotNull(data, "fahrstuhl",                  List.of(property.getFahrstuhl()));
         putIfNotNull(data, "kabel_sat_tv",               property.getKabelSatTv());
-        putIfNotNull(data, "balkon",                     property.getBalkon());
-        putIfNotNull(data, "terrasse",                   property.getTerrasse());
+        // balkon/terrasse derived from count — if count is known, set presence flag accordingly
+        if (property.getAnzahlBalkone() != null) {
+            data.put("balkon", property.getAnzahlBalkone() > 0);
+        }
+        if (property.getAnzahlTerrassen() != null) {
+            data.put("terrasse", property.getAnzahlTerrassen() > 0);
+        }
         putIfNotNull(data, "sauna",                      property.getSauna());
         putIfNotNull(data, "kamin",                      property.getKamin());
 
