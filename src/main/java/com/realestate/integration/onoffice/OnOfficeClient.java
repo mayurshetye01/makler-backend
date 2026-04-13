@@ -4,6 +4,7 @@ import com.realestate.v1.domain.Property;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -196,5 +197,43 @@ public class OnOfficeClient {
         } catch (Exception e) {
             throw new OnOfficeException("Failed to parse onOffice response", e);
         }
+    }
+
+    public void getFieldConfigurations() {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new OnOfficeException("onOffice API key not configured");
+        }
+
+        long timestamp = Instant.now().getEpochSecond();
+        String hmac = computeHmac(timestamp, RESOURCE_FIELDS, ACTION_GET);
+
+        Map<String, Object> parameters = new LinkedHashMap<>();
+        parameters.put("modules", List.of(RESOURCE_ESTATE));
+        parameters.put("labels", true);
+        parameters.put("language", "DEU");
+        parameters.put("showFieldMeasureFormat", true);
+
+        Map<String, Object> action = new LinkedHashMap<>();
+        action.put("actionid",    ACTION_GET);
+        action.put("resourceid",   "");
+        action.put("resourcetype", RESOURCE_FIELDS);
+        action.put("timestamp",   timestamp);
+        action.put("hmac",        hmac);
+        action.put("hmac_version", "2");
+        action.put("parameters",  parameters);
+
+        Map<String, Object> requestBody = Map.of(
+                "token",   apiKey,
+                "request", Map.of("actions", List.of(action))
+        );
+
+        ResponseEntity<String> response = restClient.post()
+                .uri(baseUrl)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
+                .retrieve()
+                .toEntity(String.class);
+
+        System.out.println(response.getBody());
     }
 }
