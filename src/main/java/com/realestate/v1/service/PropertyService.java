@@ -2,9 +2,9 @@ package com.realestate.v1.service;
 
 import com.realestate.integration.onoffice.OnOfficeClient;
 import com.realestate.integration.onoffice.OnOfficeException;
-import com.realestate.v1.enums.PropertyStatus;
 import com.realestate.v1.domain.Property;
 import com.realestate.v1.dto.PropertyDto;
+import com.realestate.v1.enums.PropertyStatus;
 import com.realestate.v1.mapper.PropertyMapper;
 import com.realestate.v1.repository.PropertyRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -83,15 +83,11 @@ public class PropertyService {
     }
 
     private Property attemptOnOfficeSync(Property property) {
-        try {
-            String onOfficeId = onOfficeClient.createEstate(property);
-            property.setOnOfficeId(onOfficeId);
-            property.setStatus(PropertyStatus.SYNCED_TO_ONOFFICE);
-            property = propertyRepository.save(property);
-            log.info("Property id={} synced to onOffice, onOfficeId={}", property.getId(), onOfficeId);
-        } catch (OnOfficeException e) {
-            log.warn("onOffice sync failed for property id={}: {}. Stays DRAFT.", property.getId(), e.getMessage());
-        }
+        String onOfficeId = onOfficeClient.createEstate(property);
+        property.setOnOfficeId(onOfficeId);
+        property.setStatus(PropertyStatus.SYNCED_TO_ONOFFICE);
+        property = propertyRepository.save(property);
+        log.info("Property id={} synced to onOffice, onOfficeId={}", property.getId(), onOfficeId);
         return property;
     }
 }
