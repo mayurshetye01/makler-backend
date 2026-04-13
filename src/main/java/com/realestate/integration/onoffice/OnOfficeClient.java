@@ -150,8 +150,9 @@ public class OnOfficeClient {
         putIfNotNull(data, "warmwasserEnthalten",        property.getWarmwasserEnthalten());
 
 
-        // Pending status: estate is created but not yet published/active
-        data.put("status", 2);   // Inactive status
+        // Pending status: estate is created but set to Inactive
+        data.put("status", "2");    //                 "1": "Aktiv", "0": "Archiviert", "2": "Inaktiv"
+        data.put("status2", "status2obj_inaktiv");
 
         return data;
     }
