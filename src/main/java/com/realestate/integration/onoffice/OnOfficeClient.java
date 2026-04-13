@@ -141,7 +141,7 @@ public class OnOfficeClient {
         putIfNotNull(data, "heizungsart",                property.getHeizungsart());
         putIfNotNull(data, "endenergiebedarf",           property.getEndenergiebedarf());
         putIfNotNull(data, "energieausweistyp",          property.getEnergieausweistyp());
-        putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis());
+        putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis() != null ? property.getEnergieausweisGueltigBis().toString() : null);
         putIfNotNull(data, "energieausweisBaujahr",      property.getEnergieausweisBaujahr());
         putIfNotNull(data, "energietraeger",             property.getEnergietraeger());
         putIfNotNull(data, "energyClass",                property.getEnergyClass());
