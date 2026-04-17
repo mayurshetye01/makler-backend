@@ -128,7 +128,7 @@ public class OnOfficeClient {
         putIfNotNull(data, "wintergarten",               property.getWintergarten());
 
         // ── Unit features ──────────────────────────────────────────────────
-        putIfNotNull(data, "fahrstuhl",                  List.of(property.getFahrstuhl()));
+        putIfNotNull(data, "fahrstuhl",                  toListOrNull(property.getFahrstuhl()));
         putIfNotNull(data, "kabel_sat_tv",               property.getKabelSatTv());
         // balkon/terrasse derived from count — if count is known, set presence flag accordingly
         if (property.getAnzahlBalkone() != null) {
@@ -145,7 +145,7 @@ public class OnOfficeClient {
         putIfNotNull(data, "hausgeld",                   property.getHausgeld());
 
         // ── Heating & energy ───────────────────────────────────────────────
-        putIfNotNull(data, "heizungsart",                List.of(property.getHeizungsart()));
+        putIfNotNull(data, "heizungsart",                toListOrNull(property.getHeizungsart()));
         putIfNotNull(data, "endenergiebedarf",           property.getEndenergiebedarf());
         putIfNotNull(data, "energieausweistyp",          property.getEnergieausweistyp());
         putIfNotNull(data, "energieausweis_gueltig_bis", property.getEnergieausweisGueltigBis());
@@ -241,5 +241,9 @@ public class OnOfficeClient {
                 .toEntity(String.class);
 
         System.out.println(response.getBody());
+    }
+
+    private Object toListOrNull(String value) {
+            return value != null ? List.of(value) : null;
     }
 }
