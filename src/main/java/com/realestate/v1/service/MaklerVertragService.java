@@ -1,10 +1,8 @@
 package com.realestate.v1.service;
 
-import com.realestate.v1.domain.Property;
 import com.realestate.v1.domain.MaklerVertrag;
 import com.realestate.v1.dto.MaklerVertragDto;
 import com.realestate.v1.mapper.MaklerVertragMapper;
-import com.realestate.v1.repository.PropertyRepository;
 import com.realestate.v1.repository.MaklerVertragRepository;
 import com.realestate.v1.enums.DocumentStatus;
 import com.realestate.v1.tools.EmailSender;
@@ -27,7 +25,6 @@ public class MaklerVertragService {
 
     private static final Logger log = LoggerFactory.getLogger(MaklerVertragService.class);
 
-    private final PropertyRepository propertyRepository;
     private final MaklerVertragRepository vertragRepository;
     private final MaklerVertragMapper vertragMapper;
     private final PdfTemplateService pdfTemplateService;
@@ -35,26 +32,17 @@ public class MaklerVertragService {
 
     /**
      * Workflow:
-     * 1. Load property from DB
-     * 2. Fill the Maklervertrag PDF template via PdfTemplateService
-     * 3. Store filled PDF as blob in DB
-     * 4. Send PDF as email attachment to the seller (Auftraggeber)
-     * 5. Persist MaklerVertrag entity with status SENT_MAKLER_SIGNED / SENT_FULLY_SIGNED / EMAIL_FAILED
+     * 1. Fill the Maklervertrag PDF template via PdfTemplateService
+     * 2. Store filled PDF as blob in DB
+     * 3. Send PDF as an email attachment to the seller (Auftraggeber)
+     * 4. Persist MaklerVertrag entity with status SENT_MAKLER_SIGNED / SENT_FULLY_SIGNED / EMAIL_FAILED
      */
     public MaklerVertragDto sendVertrag(MaklerVertragDto dto) throws IOException {
-        Property property = null;
-        if (dto.getPropertyId() != null) {
-            property = propertyRepository.findById(dto.getPropertyId())
-                    .orElseThrow(() -> new EntityNotFoundException("Immobilie nicht gefunden: " + dto.getPropertyId()));
-        }
-
-        byte[] filledPdf = pdfTemplateService.fillMaklervertragTemplate(property, dto);
-        String objektLabel = dto.getObjektAdresse() != null ? dto.getObjektAdresse()
-                : (property != null ? property.getAdresseobjekt() : "Unbekanntes Objekt");
+        byte[] filledPdf = pdfTemplateService.fillMaklervertragTemplate(dto);
+        String objektLabel = dto.getObjektAdresse() != null ? dto.getObjektAdresse() : "Unbekanntes Objekt";
         String filename = "maklervertrag-" + objektLabel.replaceAll("\\s+", "-") + ".pdf";
 
         MaklerVertrag vertrag = vertragMapper.toEntity(dto);
-        vertrag.setProperty(property);
         vertrag.setPdfData(filledPdf);
 
         boolean verkaeuferSigned = dto.getVerkaeuferSignatureBase64() != null;
@@ -85,12 +73,6 @@ public class MaklerVertragService {
     @Transactional(readOnly = true)
     public List<MaklerVertragDto> getAll() {
         return vertragRepository.findAll().stream().map(vertragMapper::toDto).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<MaklerVertragDto> getByProperty(Long propertyId) {
-        return vertragRepository.findByPropertyId(propertyId).stream()
-                .map(vertragMapper::toDto).toList();
     }
 
     @Transactional(readOnly = true)

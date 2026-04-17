@@ -10,19 +10,21 @@ import java.time.LocalDate;
 /**
  * DTO for Kaufabsichtserklärung document.
  * Used for both request and response.
- * Server-only fields (id, propertyAddress, status, createdAt) are null on inbound requests.
+ * Server-only fields (id, status, createdAt) are null on inbound requests.
  */
 @Data
 public class KaufabsichtserklaerungDto {
 
     // ── Server-assigned (null on request) ────────────────────────────────
     private Long id;
-    private String propertyAddress;
     private DocumentStatus status;
     private Instant createdAt;
 
-    // ── Required on request ───────────────────────────────────────────────
-    private Long propertyId;
+    // ── Immobilie address ──────────────────────────────────────────────────
+    private String immobilieStrasse;
+    private String immobilieHausnummer;
+    private String immobiliePlz;
+    private String immobilieOrt;
 
     // ── Buyer contact ──────────────────────────────────────────────────────
     private String buyerName;

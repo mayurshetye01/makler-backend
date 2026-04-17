@@ -12,21 +12,13 @@ public class KaufabsichtserklaerungMapper {
 
     private final ModelMapper mm;
 
-    /** Map a KaufabsichtserklaerungDto (inbound) to a new entity. Property is set by the service. */
+    /** Map a KaufabsichtserklaerungDto (inbound) to a new entity. */
     public Kaufabsichtserklaerung toEntity(KaufabsichtserklaerungDto dto) {
         return mm.map(dto, Kaufabsichtserklaerung.class);
     }
 
-    /**
-     * Map a Kaufabsichtserklaerung entity to a KaufabsichtserklaerungDto (outbound).
-     * Manually sets the derived fields propertyId and propertyAddress.
-     */
+    /** Map a Kaufabsichtserklaerung entity to a KaufabsichtserklaerungDto (outbound). */
     public KaufabsichtserklaerungDto toDto(Kaufabsichtserklaerung entity) {
-        KaufabsichtserklaerungDto dto = mm.map(entity, KaufabsichtserklaerungDto.class);
-        if (entity.getProperty() != null) {
-            dto.setPropertyId(entity.getProperty().getId());
-            dto.setPropertyAddress(entity.getProperty().getAdresseobjekt());
-        }
-        return dto;
+        return mm.map(entity, KaufabsichtserklaerungDto.class);
     }
 }

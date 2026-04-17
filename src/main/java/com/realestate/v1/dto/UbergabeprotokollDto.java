@@ -9,19 +9,17 @@ import java.time.Instant;
 /**
  * DTO for Übergabeprotokoll (handover protocol) document.
  * Used for both request and response.
- * Server-only fields (id, propertyAddress, status, createdAt) are null on inbound requests.
+ * Server-only fields (id, status, createdAt) are null on inbound requests.
  */
 @Data
 public class UbergabeprotokollDto {
 
     // ── Server-assigned (null on request) ────────────────────────────────
     private Long id;
-    private String propertyAddress;
     private DocumentStatus status;
     private Instant createdAt;
 
     // ── Required on request ───────────────────────────────────────────────
-    private Long propertyId;
 
     /** Recipient email for PDF delivery */
     private String recipientEmail;

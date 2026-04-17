@@ -12,21 +12,13 @@ public class UbergabeprotokollMapper {
 
     private final ModelMapper mm;
 
-    /** Map a UbergabeprotokollDto (inbound) to a new entity. Property is set by the service. */
+    /** Map a UbergabeprotokollDto (inbound) to a new entity. */
     public Ubergabeprotokoll toEntity(UbergabeprotokollDto dto) {
         return mm.map(dto, Ubergabeprotokoll.class);
     }
 
-    /**
-     * Map a Ubergabeprotokoll entity to a UbergabeprotokollDto (outbound).
-     * Manually sets the derived fields propertyId and propertyAddress.
-     */
+    /** Map a Ubergabeprotokoll entity to a UbergabeprotokollDto (outbound). */
     public UbergabeprotokollDto toDto(Ubergabeprotokoll entity) {
-        UbergabeprotokollDto dto = mm.map(entity, UbergabeprotokollDto.class);
-        if (entity.getProperty() != null) {
-            dto.setPropertyId(entity.getProperty().getId());
-            dto.setPropertyAddress(entity.getProperty().getAdresseobjekt());
-        }
-        return dto;
+        return mm.map(entity, UbergabeprotokollDto.class);
     }
 }

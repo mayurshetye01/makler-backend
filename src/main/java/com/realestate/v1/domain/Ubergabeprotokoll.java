@@ -25,9 +25,6 @@ public class Ubergabeprotokoll {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "property_id", nullable = false)
-    private Property property;
 
     @Column(columnDefinition = "BYTEA")
     private byte[] pdfData;

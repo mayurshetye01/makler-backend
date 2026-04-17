@@ -22,10 +22,6 @@ public class Kaufabsichtserklaerung {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "property_id", nullable = false)
-    private Property property;
-
     @Column(columnDefinition = "BYTEA")
     private byte[] pdfData;
 
@@ -35,6 +31,12 @@ public class Kaufabsichtserklaerung {
 
     @CreationTimestamp
     private Instant createdAt;
+
+    // ── Immobilie address ──────────────────────────────────────────────────
+    private String immobilieStrasse;
+    private String immobilieHausnummer;
+    private String immobiliePlz;
+    private String immobilieOrt;
 
     // ── Buyer contact ──────────────────────────────────────────────────────
     @Column(nullable = false)

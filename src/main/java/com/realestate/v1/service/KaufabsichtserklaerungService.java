@@ -1,12 +1,10 @@
 package com.realestate.v1.service;
 
 import com.realestate.v1.domain.Kaufabsichtserklaerung;
-import com.realestate.v1.domain.Property;
 import com.realestate.v1.dto.KaufabsichtserklaerungDto;
 import com.realestate.v1.enums.DocumentStatus;
 import com.realestate.v1.mapper.KaufabsichtserklaerungMapper;
 import com.realestate.v1.repository.KaufabsichtserklaerungRepository;
-import com.realestate.v1.repository.PropertyRepository;
 import com.realestate.v1.tools.EmailSender;
 import com.realestate.v1.tools.PdfTemplateService;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,29 +25,26 @@ public class KaufabsichtserklaerungService {
 
     private static final Logger log = LoggerFactory.getLogger(KaufabsichtserklaerungService.class);
 
-    private final PropertyRepository propertyRepository;
     private final KaufabsichtserklaerungRepository repository;
     private final KaufabsichtserklaerungMapper mapper;
     private final PdfTemplateService pdfTemplateService;
     private final EmailSender emailSender;
 
     public KaufabsichtserklaerungDto send(KaufabsichtserklaerungDto dto) throws IOException {
-        Property property = propertyRepository.findById(dto.getPropertyId())
-                .orElseThrow(() -> new EntityNotFoundException("Immobilie nicht gefunden: " + dto.getPropertyId()));
+        byte[] filledPdf = pdfTemplateService.fillKaufabsichtserklaerungTemplate(dto);
 
-        byte[] filledPdf = pdfTemplateService.fillKaufabsichtserklaerungTemplate(property, dto);
-        String filename = "kaufabsichtserklaerung-" + property.getAdresseobjekt().replaceAll("\\s+", "-") + ".pdf";
+        String adresseLabel = buildAdresseLabel(dto);
+        String filename = "kaufabsichtserklaerung-" + adresseLabel.replaceAll("\\s+", "-") + ".pdf";
 
         Kaufabsichtserklaerung entity = mapper.toEntity(dto);
-        entity.setProperty(property);
         entity.setPdfData(filledPdf);
 
         boolean kaeuferSigned = dto.getKaeuferSignatureBase64() != null;
         try {
-            String subject = "Kaufabsichtserklärung – " + property.getAdresseobjekt();
+            String subject = "Kaufabsichtserklärung – " + adresseLabel;
             Map<String, Object> model = Map.of(
-                    "buyerName",       dto.getBuyerName(),
-                    "propertyAddress", property.getAdresseobjekt(),
+                    "buyerName",       dto.getBuyerName() != null ? dto.getBuyerName() : "",
+                    "propertyAddress", adresseLabel,
                     "fullySigned",     kaeuferSigned
             );
             emailSender.sendWithAttachment(dto.getBuyerEmail(), subject,
@@ -71,11 +66,6 @@ public class KaufabsichtserklaerungService {
     }
 
     @Transactional(readOnly = true)
-    public List<KaufabsichtserklaerungDto> getByProperty(Long propertyId) {
-        return repository.findByPropertyId(propertyId).stream().map(mapper::toDto).toList();
-    }
-
-    @Transactional(readOnly = true)
     public byte[] getPdfData(Long id) {
         Kaufabsichtserklaerung entity = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Kaufabsichtserklärung nicht gefunden: " + id));
@@ -84,5 +74,16 @@ public class KaufabsichtserklaerungService {
         }
         return entity.getPdfData();
     }
-}
 
+    /** Build a human-readable address label from the DTO immobilie fields. */
+    private String buildAdresseLabel(KaufabsichtserklaerungDto dto) {
+        StringBuilder sb = new StringBuilder();
+        if (dto.getImmobilieStrasse() != null) sb.append(dto.getImmobilieStrasse());
+        if (dto.getImmobilieHausnummer() != null) sb.append(" ").append(dto.getImmobilieHausnummer());
+        if (dto.getImmobilieOrt() != null) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(dto.getImmobilieOrt());
+        }
+        return sb.length() > 0 ? sb.toString().trim() : "Unbekanntes Objekt";
+    }
+}

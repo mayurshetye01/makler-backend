@@ -5,8 +5,6 @@
 CREATE TABLE makler_vertraege (
     id                           BIGSERIAL PRIMARY KEY,
 
-    property_id                  BIGINT
-        REFERENCES properties(id) ON DELETE RESTRICT,
 
     pdf_data                     BYTEA,
     status                       VARCHAR(50) NOT NULL,
@@ -48,6 +46,5 @@ CREATE TABLE makler_vertraege (
     ort_datum                    VARCHAR(400)
 );
 
-CREATE INDEX idx_makler_vertraege_property_id     ON makler_vertraege(property_id);
 CREATE INDEX idx_makler_vertraege_verkaeufer_email ON makler_vertraege(verkaeufer_email);
 

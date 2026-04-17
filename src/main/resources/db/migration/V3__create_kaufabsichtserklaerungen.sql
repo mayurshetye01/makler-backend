@@ -4,12 +4,15 @@
 CREATE TABLE kaufabsichtserklaerungen (
     id                      BIGSERIAL PRIMARY KEY,
 
-    property_id             BIGINT NOT NULL
-        REFERENCES properties(id) ON DELETE RESTRICT,
-
     pdf_data                BYTEA,
     status                  VARCHAR(50) NOT NULL,
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    -- Immobilie address (captured directly – no property FK)
+    immobilie_strasse       VARCHAR(400),
+    immobilie_hausnummer    VARCHAR(50),
+    immobilie_plz           VARCHAR(20),
+    immobilie_ort           VARCHAR(400),
 
     -- Buyer contact
     buyer_name              VARCHAR(400) NOT NULL,
@@ -30,6 +33,7 @@ CREATE TABLE kaufabsichtserklaerungen (
     reservierung_bis        DATE
 );
 
-CREATE INDEX idx_kaufabsichtserklaerungen_property_id  ON kaufabsichtserklaerungen(property_id);
 CREATE INDEX idx_kaufabsichtserklaerungen_buyer_email  ON kaufabsichtserklaerungen(buyer_email);
+
+
 

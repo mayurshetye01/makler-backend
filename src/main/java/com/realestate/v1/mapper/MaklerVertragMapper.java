@@ -12,21 +12,13 @@ public class MaklerVertragMapper {
 
     private final ModelMapper mm;
 
-    /** Map a MaklerVertragDto (inbound) to a new entity. Property is set by the service. */
+    /** Map a MaklerVertragDto (inbound) to a new entity. */
     public MaklerVertrag toEntity(MaklerVertragDto dto) {
         return mm.map(dto, MaklerVertrag.class);
     }
 
-    /**
-     * Map a Maklervertrag entity to a MaklerVertragDto (outbound).
-     * Manually sets the derived fields propertyId and propertyAddress.
-     */
+    /** Map a MaklerVertrag entity to a MaklerVertragDto (outbound). */
     public MaklerVertragDto toDto(MaklerVertrag vertrag) {
-        MaklerVertragDto dto = mm.map(vertrag, MaklerVertragDto.class);
-        if (vertrag.getProperty() != null) {
-            dto.setPropertyId(vertrag.getProperty().getId());
-            dto.setPropertyAddress(vertrag.getProperty().getAdresseobjekt());
-        }
-        return dto;
+        return mm.map(vertrag, MaklerVertragDto.class);
     }
 }

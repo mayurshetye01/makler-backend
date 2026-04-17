@@ -33,10 +33,6 @@ public class MaklerVertragController {
         return service.getAll();
     }
 
-    @GetMapping("/by-property/{propertyId}")
-    public List<MaklerVertragDto> getByProperty(@PathVariable Long propertyId) {
-        return service.getByProperty(propertyId);
-    }
 
     @GetMapping("/{id}/pdf")
     public ResponseEntity<byte[]> getPdf(@PathVariable Long id) {

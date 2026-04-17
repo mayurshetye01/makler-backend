@@ -2,7 +2,6 @@
 -- Standalone table for Übergabeprotokoll (handover protocol).
 CREATE TABLE ubergabeprotokolle (
     id BIGSERIAL PRIMARY KEY,
-    property_id BIGINT NOT NULL REFERENCES properties(id) ON DELETE RESTRICT,
     pdf_data BYTEA,
     status VARCHAR(50) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -37,6 +36,5 @@ CREATE TABLE ubergabeprotokolle (
     vierter_zahler_zahlerstand VARCHAR(50),
     datum_unterschrift VARCHAR(400)
 );
-CREATE INDEX idx_ubergabeprotokolle_property_id ON ubergabeprotokolle(property_id);
 CREATE INDEX idx_ubergabeprotokolle_uebergeber_name ON ubergabeprotokolle(uebergeber_name);
 

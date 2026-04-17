@@ -1,6 +1,5 @@
 package com.realestate.v1.tools;
 
-import com.realestate.v1.domain.Property;
 import com.realestate.v1.dto.KaufabsichtserklaerungDto;
 import com.realestate.v1.dto.MaklerVertragDto;
 import com.realestate.v1.dto.UbergabeprotokollDto;
@@ -43,22 +42,21 @@ public class PdfTemplateService {
     /**
      * Fills the Kaufabsichtserklärung und Reservierungsgebühr PDF template.
      *
-     * @param property the property the document relates to
-     * @param dto      the document data containing buyer details and reservation info
+     * @param dto the document data containing immobilie address, buyer details and reservation info
      * @return filled and flattened PDF bytes
      * @throws IOException if the template cannot be read or written
      */
-    public byte[] fillKaufabsichtserklaerungTemplate(Property property, KaufabsichtserklaerungDto dto) throws IOException {
+    public byte[] fillKaufabsichtserklaerungTemplate(KaufabsichtserklaerungDto dto) throws IOException {
         String buyerAddressLine = safe(dto.getBuyerStrasse())
                 + (dto.getBuyerHausnummer() != null ? " " + dto.getBuyerHausnummer() : "");
 
-        String immobilieAdresse = safe(property.getStrasse())
-                + (property.getHausnummer() != null ? " " + property.getHausnummer() : "");
+        String immobilieAdresse = safe(dto.getImmobilieStrasse())
+                + (dto.getImmobilieHausnummer() != null ? " " + dto.getImmobilieHausnummer() : "");
 
         Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("immobilie-adresse",  immobilieAdresse.trim());
-        fields.put("immobilie-plz",      safe(property.getPlz()));
-        fields.put("immobilie-ort",      safe(property.getOrt()));
+        fields.put("immobilie-adresse",   immobilieAdresse.trim());
+        fields.put("immobilie-plz",       safe(dto.getImmobiliePlz()));
+        fields.put("immobilie-ort",       safe(dto.getImmobilieOrt()));
         fields.put("immobilie-kaufpreis", formatPrice(dto.getKaufpreis()));
 
         fields.put("kaufinteressent-name", dto.getBuyerName());
@@ -89,12 +87,11 @@ public class PdfTemplateService {
     /**
      * Fills the Maklervertrag PDF template.
      *
-     * @param property the property the contract relates to
-     * @param dto      the contract data containing seller details and contract terms
+     * @param dto the contract data containing seller details and contract terms
      * @return filled and flattened PDF bytes
      * @throws IOException if the template cannot be read or written
      */
-    public byte[] fillMaklervertragTemplate(Property property, MaklerVertragDto dto) throws IOException {
+    public byte[] fillMaklervertragTemplate(MaklerVertragDto dto) throws IOException {
         String anschrift = safe(dto.getVerkaeuferStrasse())
                 + (dto.getVerkaeuferHausnummer() != null && !dto.getVerkaeuferHausnummer().isBlank()
                    ? " " + dto.getVerkaeuferHausnummer() : "");
@@ -102,13 +99,9 @@ public class PdfTemplateService {
                 + (dto.getVerkaeuferOrt() != null && !dto.getVerkaeuferOrt().isBlank()
                    ? " " + dto.getVerkaeuferOrt() : "");
 
-        String objektAdresse = dto.getObjektAdresse() != null ? dto.getObjektAdresse()
-                : (property != null ? property.getAdresseobjekt() : "");
-        String objektArt     = dto.getObjektArt()     != null ? dto.getObjektArt()
-                : (property != null ? safe(property.getObjektart()) : "");
-        String verkaufspreis = dto.getObjektVerkaufspreis() != null ? dto.getObjektVerkaufspreis()
-                : (property != null && property.getKaufpreis() != null
-                   ? property.getKaufpreis().toPlainString() : "");
+        String objektAdresse = safe(dto.getObjektAdresse());
+        String objektArt     = safe(dto.getObjektArt());
+        String verkaufspreis = safe(dto.getObjektVerkaufspreis());
 
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("name-firma",                        safe(dto.getVerkaeuferNameFirma()));
@@ -150,12 +143,11 @@ public class PdfTemplateService {
     /**
      * Fills the Übergabeprotokoll PDF template.
      *
-     * @param property the property the handover relates to
-     * @param dto      the handover protocol data containing all handover details
+     * @param dto the handover protocol data containing all handover details
      * @return filled and flattened PDF bytes
      * @throws IOException if the template cannot be read or written
      */
-    public byte[] fillUbergabeprotokollTemplate(Property property, UbergabeprotokollDto dto) throws IOException {
+    public byte[] fillUbergabeprotokollTemplate(UbergabeprotokollDto dto) throws IOException {
         Map<String, String> fields = new LinkedHashMap<>();
 
         // ── Basic Information ──────────────────────────────────────────────

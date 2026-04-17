@@ -1,11 +1,9 @@
 package com.realestate.v1.service;
 
-import com.realestate.v1.domain.Property;
 import com.realestate.v1.domain.Ubergabeprotokoll;
 import com.realestate.v1.dto.UbergabeprotokollDto;
 import com.realestate.v1.enums.DocumentStatus;
 import com.realestate.v1.mapper.UbergabeprotokollMapper;
-import com.realestate.v1.repository.PropertyRepository;
 import com.realestate.v1.repository.UbergabeprotokollRepository;
 import com.realestate.v1.tools.EmailSender;
 import com.realestate.v1.tools.PdfTemplateService;
@@ -27,29 +25,25 @@ public class UbergabeprotokollService {
 
     private static final Logger log = LoggerFactory.getLogger(UbergabeprotokollService.class);
 
-    private final PropertyRepository propertyRepository;
     private final UbergabeprotokollRepository repository;
     private final UbergabeprotokollMapper mapper;
     private final PdfTemplateService pdfTemplateService;
     private final EmailSender emailSender;
 
     public UbergabeprotokollDto send(UbergabeprotokollDto dto) throws IOException {
-        Property property = propertyRepository.findById(dto.getPropertyId())
-                .orElseThrow(() -> new EntityNotFoundException("Immobilie nicht gefunden: " + dto.getPropertyId()));
-
-        byte[] filledPdf = pdfTemplateService.fillUbergabeprotokollTemplate(property, dto);
-        String filename = "ubergabeprotokoll-" + property.getAdresseobjekt().replaceAll("\\s+", "-") + ".pdf";
+        byte[] filledPdf = pdfTemplateService.fillUbergabeprotokollTemplate(dto);
+        String adresseLabel = dto.getImmobilienAdresse() != null ? dto.getImmobilienAdresse() : "Unbekanntes Objekt";
+        String filename = "ubergabeprotokoll-" + adresseLabel.replaceAll("\\s+", "-") + ".pdf";
 
         Ubergabeprotokoll entity = mapper.toEntity(dto);
-        entity.setProperty(property);
         entity.setPdfData(filledPdf);
 
         boolean uebernehmerSigned = dto.getUebernehmERSignatureBase64() != null;
         try {
-            String subject = "Übergabeprotokoll – " + property.getAdresseobjekt();
+            String subject = "Übergabeprotokoll – " + adresseLabel;
             Map<String, Object> model = Map.of(
                     "uebergeberName",  dto.getUebergeberName() != null ? dto.getUebergeberName() : "",
-                    "propertyAddress", property.getAdresseobjekt(),
+                    "propertyAddress", adresseLabel,
                     "fullySigned",     uebernehmerSigned
             );
             emailSender.sendWithAttachment(dto.getRecipientEmail(), subject,
@@ -71,11 +65,6 @@ public class UbergabeprotokollService {
     }
 
     @Transactional(readOnly = true)
-    public List<UbergabeprotokollDto> getByProperty(Long propertyId) {
-        return repository.findByPropertyId(propertyId).stream().map(mapper::toDto).toList();
-    }
-
-    @Transactional(readOnly = true)
     public byte[] getPdfData(Long id) {
         Ubergabeprotokoll entity = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Übergabeprotokoll nicht gefunden: " + id));
@@ -85,4 +74,3 @@ public class UbergabeprotokollService {
         return entity.getPdfData();
     }
 }
-

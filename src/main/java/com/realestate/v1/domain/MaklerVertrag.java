@@ -7,16 +7,6 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
-/**
- * Maklervertrag (brokerage contract) entity.
- * Extends Document with seller contact and contract details.
- *
- * Field names mirror the HTML form at:
- * https://traumimmobilien-projekt.de/traumimmiobilien-maklervertrag/
- *
- * The contract is linked to the Property it covers.
- * After creation it is sent to the seller (Auftraggeber) for e-signature via Skribble.
- */
 @Entity
 @Table(name = "makler_vertraege")
 @Getter
@@ -30,9 +20,6 @@ public class MaklerVertrag {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "property_id")
-    private Property property;
 
     @Column(columnDefinition = "BYTEA")
     private byte[] pdfData;
