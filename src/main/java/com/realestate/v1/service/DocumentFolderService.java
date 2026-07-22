@@ -53,13 +53,13 @@ public class DocumentFolderService {
         List<DocumentFolder> folders = propertyId != null
                 ? folderRepository.findByPropertyId(propertyId)
                 : folderRepository.findAll();
-        return folders.stream().map(f -> toDto(f, fileRepository.findByFolderId(f.getId()))).toList();
+        return folders.stream().map(f -> toDto(f, fileRepository.findMetadataByFolderId(f.getId()))).toList();
     }
 
     @Transactional(readOnly = true)
     public DocumentFolderDto get(Long id) {
         DocumentFolder folder = requireFolder(id);
-        return toDto(folder, fileRepository.findByFolderId(id));
+        return toDto(folder, fileRepository.findMetadataByFolderId(id));
     }
 
     public DocumentFolderDto update(Long id, UpdateDocumentFolderRequest request) {
@@ -72,7 +72,7 @@ public class DocumentFolderService {
             folder.setLabel(request.getLabel());
         }
         folder = folderRepository.save(folder);
-        return toDto(folder, fileRepository.findByFolderId(id));
+        return toDto(folder, fileRepository.findMetadataByFolderId(id));
     }
 
     public DocumentFileDto uploadFile(Long folderId, MultipartFile file) throws IOException {
@@ -99,7 +99,7 @@ public class DocumentFolderService {
         DocumentFolder folder = requireFolder(id);
         folder.setActive(false);
         folder = folderRepository.save(folder);
-        return toDto(folder, fileRepository.findByFolderId(id));
+        return toDto(folder, fileRepository.findMetadataByFolderId(id));
     }
 
     public DocumentFolderDto regenerate(Long id) {
@@ -107,7 +107,7 @@ public class DocumentFolderService {
         folder.setToken(generateToken());
         folder.setActive(true);
         folder = folderRepository.save(folder);
-        return toDto(folder, fileRepository.findByFolderId(id));
+        return toDto(folder, fileRepository.findMetadataByFolderId(id));
     }
 
     private DocumentFolder requireFolder(Long id) {
@@ -127,7 +127,7 @@ public class DocumentFolderService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    private DocumentFolderDto toDto(DocumentFolder folder, List<DocumentFile> files) {
+    private DocumentFolderDto toDto(DocumentFolder folder, List<DocumentFileDto> files) {
         String displayName = folder.getLabel();
         if (folder.getPropertyId() != null) {
             Property property = propertyRepository.findById(folder.getPropertyId()).orElse(null);
@@ -143,7 +143,7 @@ public class DocumentFolderService {
                 .token(folder.getToken())
                 .active(folder.isActive())
                 .createdAt(folder.getCreatedAt())
-                .files(files.stream().map(this::toDto).toList())
+                .files(files)
                 .build();
     }
 

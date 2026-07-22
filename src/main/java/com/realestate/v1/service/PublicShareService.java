@@ -3,7 +3,6 @@ package com.realestate.v1.service;
 import com.realestate.v1.domain.DocumentFile;
 import com.realestate.v1.domain.DocumentFolder;
 import com.realestate.v1.domain.Property;
-import com.realestate.v1.dto.DocumentFileDto;
 import com.realestate.v1.dto.PublicShareDto;
 import com.realestate.v1.repository.DocumentFileRepository;
 import com.realestate.v1.repository.DocumentFolderRepository;
@@ -35,13 +34,7 @@ public class PublicShareService {
 
         return PublicShareDto.builder()
                 .displayName(displayName)
-                .files(fileRepository.findByFolderId(folder.getId()).stream().map(f -> DocumentFileDto.builder()
-                        .id(f.getId())
-                        .fileName(f.getFileName())
-                        .contentType(f.getContentType())
-                        .sizeBytes(f.getSizeBytes())
-                        .uploadedAt(f.getUploadedAt())
-                        .build()).toList())
+                .files(fileRepository.findMetadataByFolderId(folder.getId()))
                 .build();
     }
 
