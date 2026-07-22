@@ -95,6 +95,12 @@ public class DocumentFolderService {
         fileRepository.delete(file);
     }
 
+    public void delete(Long id) {
+        requireFolder(id);
+        fileRepository.deleteByFolderId(id);
+        folderRepository.deleteById(id);
+    }
+
     public DocumentFolderDto revoke(Long id) {
         DocumentFolder folder = requireFolder(id);
         folder.setActive(false);

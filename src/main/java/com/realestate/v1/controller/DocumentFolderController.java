@@ -55,6 +55,12 @@ public class DocumentFolderController {
         documentFolderService.deleteFile(id, fileId);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        documentFolderService.delete(id);
+    }
+
     @PostMapping("/{id}/revoke")
     public DocumentFolderDto revoke(@PathVariable Long id) {
         return documentFolderService.revoke(id);

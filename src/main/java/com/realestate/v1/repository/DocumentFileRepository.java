@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface DocumentFileRepository extends JpaRepository<DocumentFile, Long> {
     Optional<DocumentFile> findByIdAndFolderId(Long id, Long folderId);
+    void deleteByFolderId(Long folderId);
 
     // Avoid loading the data field to prevent OutOfMemory issues
     @Query("SELECT new com.realestate.v1.dto.DocumentFileDto(f.id, f.fileName, f.contentType, f.sizeBytes, f.uploadedAt) "
